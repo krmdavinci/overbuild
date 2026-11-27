@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overbuild — Pick a template, edit it, take it</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Poppins,system-ui,sans-serif;background:#020204;color:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+:root{--cy:#3fe3ff;--line:rgba(255,255,255,.12);--panel:#0b0f18;--panel2:#111827}
+.bgfx{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(25,127,255,0) 30%,rgba(25,127,255,.06) 70%,rgba(25,127,255,.03)),#020204}
+.top{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(2,2,4,.85);backdrop-filter:blur(12px);z-index:20}
+.brand{font-weight:900;letter-spacing:-.01em;font-size:18px;display:flex;align-items:center;gap:8px}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--cy);box-shadow:0 0 12px var(--cy)}
+.top .sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:12px;border:1px solid var(--line);background:#0a111d;color:#fff;cursor:pointer;font-weight:500;font-size:14px;white-space:nowrap;
+ background:linear-gradient(to top,#2bb6d3 0,#0a6f88 3px,#0a2a37 12px,#0a111d 30px);box-shadow:0 1px 0 rgba(152,218,234,.38)}
+.btn:hover{filter:brightness(1.15)}
+.btn.ghost{background:#0a111d;box-shadow:none}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:9px}
+.btn.danger{background:#2a0e14;color:#ff9aa8}
+/* gallery */
+.hero{padding:42px 20px 10px;max-width:1180px;margin:0 auto}
+.hero h1{font-size:clamp(28px,5vw,46px);font-weight:900;line-height:1.05;text-transform:uppercase;letter-spacing:-.01em}
+.hero p{color:#a9aeb5;margin-top:12px;max-width:640px}
+.cats{display:flex;gap:8px;flex-wrap:wrap;max-width:1180px;margin:22px auto 6px;padding:0 20px}
+.chip{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:#0a111d;cursor:pointer;font-size:13px}
+.chip.on{border-color:var(--cy);color:var(--cy);box-shadow:0 0 12px rgba(63,227,255,.25)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;max-width:1180px;margin:16px auto 60px;padding:0 20px}
+.tc{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);cursor:pointer;transition:transform .2s,border-color .2s}
+.tc:hover{transform:translateY(-3px);border-color:rgba(63,227,255,.6)}
+.tc .pv{height:200px;overflow:hidden;position:relative;background:#fff}
+.tc .pv iframe{width:1100px;height:900px;border:0;transform:scale(var(--sc,.25));transform-origin:0 0;pointer-events:none;position:absolute;left:0;top:0}
+.tc .pv::after{content:"";position:absolute;inset:0}
+.tc .in{padding:12px 14px 14px}
+.tc h3{font-size:16px;font-weight:700}
+.tc small{display:block;color:#8c93a1;font-size:12.5px;margin-top:3px}
+.tc .tag{display:inline-block;margin-top:8px;font-size:11px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:#a9aeb5}
+.resume{max-width:1180px;margin:18px auto 0;padding:0 20px}
+.resume .box{border:1px solid rgba(63,227,255,.35);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:rgba(63,227,255,.05)}
+/* editor */
+#editor{display:none;height:100vh;height:100dvh;flex-direction:column}
+.etop{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#05070c;flex-wrap:wrap}
+.etop .t{font-weight:700;font-size:14px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.work{flex:1;display:flex;min-height:0}
+.side{width:380px;max-width:100%;border-right:1px solid var(--line);overflow-y:auto;background:var(--panel);padding-bottom:80px}
+.stage{flex:1;background:#12151c;display:flex;justify-content:center;overflow:auto;padding:14px}
+.stage .frame{background:#fff;width:100%;height:100%;border-radius:10px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5);transition:width .25s}
+.stage.mob .frame{width:390px;max-width:100%}
+.stage iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.grp{border-bottom:1px solid var(--line)}
+.grp>h4{padding:13px 16px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#cfd6e4;cursor:pointer;display:flex;justify-content:space-between}
+.grp>h4::after{content:"+";color:var(--cy)}
+.grp.open>h4::after{content:"–"}
+.grp .body{display:none;padding:0 16px 16px}
+.grp.open .body{display:block}
+.f{margin-top:10px}
+.f label{display:block;font-size:12px;color:#9aa3b2;margin-bottom:4px}
+.f input[type=text],.f input[type=url],.f input[type=date],.f textarea,.f select{width:100%;background:#05070c;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:14px;outline:none}
+.f input:focus,.f textarea:focus,.f select:focus{border-color:var(--cy)}
+.f textarea{min-height:84px;resize:vertical}
+.f input[type=color]{width:48px;height:36px;border:1px solid var(--line);border-radius:8px;background:#05070c;padding:2px;cursor:pointer}
+.f .row{display:flex;gap:8px;align-items:center}
+.f .thumb{width:54px;height:40px;border-radius:7px;object-fit:cover;border:1px solid var(--line);flex:none;background:#222}
+.f .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#e6e9f0}
+.item{border:1px solid var(--line);border-radius:12px;margin-top:10px;background:#0d121c}
+.item>.ih{display:flex;align-items:center;gap:6px;padding:8px 10px;cursor:pointer;font-size:13px}
+.item>.ih b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item>.ib{display:none;padding:0 10px 12px}
+.item.open>.ib{display:block}
+.mini{background:#05070c;border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:12px;cursor:pointer}
+.tabs{display:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0b2a33;border:1px solid var(--cy);color:#fff;padding:10px 16px;border-radius:12px;z-index:100;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal.show{display:flex}
+.modal .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:20px}
+.modal h3{margin-bottom:10px}
+.modal li{margin:7px 0 7px 18px;color:#cfd6e4;font-size:14px}
+.modal p{color:#cfd6e4;font-size:14px;margin:8px 0}
+.owner{position:fixed;left:12px;bottom:10px;z-index:30;font-size:11px;color:rgba(255,255,255,.8);padding:5px 10px;border-radius:10px;background:rgba(8,12,20,.8);border:1px solid var(--line)}
+.owner a{color:#8ef4ff}
+@media (max-width:820px){
+ .work{flex-direction:column}
+ .side{width:100%;border-right:0;flex:1;min-height:0}
+ .stage{flex:1;padding:8px;display:none}
+ #editor.view-prev .side{display:none}
+ #editor.view-prev .stage{display:flex}
+ .tabs{display:flex;border-top:1px solid var(--line);background:#05070c}
+ .tabs button{flex:1;padding:12px;background:none;border:0;font-weight:600;color:#9aa3b2}
+ .tabs button.on{color:var(--cy);box-shadow:inset 0 2px 0 var(--cy)}
+ .etop .t{max-width:100%;flex-basis:100%;order:-1}
+ .owner{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bgfx"></div>
+
+<div id="gallery">
+  <div class="top"><a class="brand" href="index.html"><i></i>OVERBUILD</a><span class="sp"></span><a class="btn ghost sm" href="index.html">Home</a></div>
+  <div class="hero" id="templates">
+    <h1>Pick a template.<br>Make it yours.</h1>
+    <p><span id="tcount">62</span> free, original templates. Choose one, change the name, texts, photos, colors and business details, then download your site. No account, no card.</p>
+  </div>
+  <div class="resume" id="resume"></div>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div id="editor">
+  <div class="etop">
+    <button class="btn ghost sm" id="back">&larr; Templates</button>
+    <span class="t" id="etitle"></span>
+    <button class="btn ghost sm" id="bDesk">Desktop</button>
+    <button class="btn ghost sm" id="bMob">Phone</button>
+    <button class="btn sm" id="bExport">Download site</button>
+    <button class="btn ghost sm" id="bMore">More</button>
+  </div>
+  <div class="work">
+    <div class="side" id="side"></div>
+    <div class="stage" id="stage"><div class="frame"><iframe id="pv" title="Live preview"></iframe></div></div>
+  </div>
+  <div class="tabs"><button id="tEdit" class="on">Edit</button><button id="tView">Preview</button></div>
+</div>
+
+<div class="modal" id="mExport"><div class="card">
+  <h3>Take your site</h3>
+  <p>Your site is one standalone HTML file. It works anywhere, with no account on Overbuild.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+    <button class="btn" id="xDl">Download index.html</button>
+    <button class="btn ghost" id="xOpen">Open full page</button>
+    <button class="btn ghost" id="xCopy">Copy HTML</button>
+  </div>
+  <p><b>Put it online for free:</b></p>
+  <ul><li>Upload the file to a free static host, for example Cloudflare Pages (direct upload), Netlify Drop, or GitHub Pages. Name the file <code>index.html</code>.</li>
+  <li>Uploaded photos are embedded in the file, so large photos make a large file. Keep them modest.</li>
+  <li>Contact buttons use WhatsApp, email and phone links. There is no form backend and no online checkout.</li></ul>
+  <div style="text-align:right;margin-top:12px"><button class="btn ghost sm" data-close>Close</button></div>
+</div></div>
+
+<div class="modal" id="mMore"><div class="card">
+  <h3>Project</h3>
+  <p>Your work saves automatically in this browser only. To keep a backup or move to another device, save the project file.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+    <button class="btn" id="pSave">Save project file</button>
+    <button class="btn ghost" id="pLoad">Open project file</button>
+    <button class="btn danger" id="pReset">Reset this template</button>
+  </div>
+  <input type="file" id="pFile" accept=".json,application/json" hidden>
+  <div style="text-align:right;margin-top:12px"><button class="btn ghost sm" data-close>Close</button></div>
+</div></div>
+
+<input type="file" id="imgFile" accept="image/*" hidden>
+<div class="toast" id="toast"></div>
+<div class="owner">Kareem Hesham · <a href="https://wa.me/905379389485">+90 537 938 9485</a></div>
+
+<script>
+'use strict';
+/* ============ helpers ============ */
+var $=function(s,r){return (r||document).querySelector(s)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function nl(s){return esc(s).replace(/\n/g,'<br>')}
+function safeUrl(u){u=String(u||'').trim();return /^(https?:\/\/|mailto:|tel:|#|\/)/i.test(u)?esc(u):''}
+function safeImg(u){u=String(u||'').trim();return /^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(u)?esc(u):''}
+function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
+/* original generated placeholder art, no external images */
+var PAL=[['#ff7a59','#ffd166'],['#3fe3ff','#5b5bff'],['#9be564','#1b998b'],['#f72585','#7209b7'],['#ffb703','#fb5607'],['#06d6a0','#118ab2'],['#e0aaff','#5a189a'],['#ef476f','#ffd166']];
+function ph(seed){
+  var h=hash(String(seed)),p=PAL[h%PAL.length],r=h>>3;
+  var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/>'+
+  '<circle cx="'+(120+r%500)+'" cy="'+(100+(r>>4)%200)+'" r="'+(120+r%90)+'" fill="#fff" fill-opacity=".18"/>'+
+  '<circle cx="'+(600-(r>>2)%300)+'" cy="'+(420-(r>>5)%120)+'" r="'+(150+(r>>3)%80)+'" fill="#000" fill-opacity=".14"/>'+
+  '<path d="M0 520 Q200 '+(430+r%60)+' 400 500 T800 '+(470+(r>>2)%50)+' V600 H0Z" fill="#fff" fill-opacity=".22"/></svg>';
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(s);
+}
+function im(v,seed,alt,cls){var u=safeImg(v)||ph(seed);return '<img'+(cls?' class="'+cls+'"':'')+' src="'+u+'" alt="'+esc(alt||'')+'" loading="lazy">'}
+function bgimg(v,seed){return 'url(&quot;'+(safeImg(v)||ph(seed))+'&quot;)'}
+function digits(p){return String(p||'').replace(/[^\d]/g,'')}
+function waLink(d,msg){var n=digits(d.phone);return n?'https://wa.me/'+n+(msg?'?text='+encodeURIComponent(msg):''):(d.email?'mailto:'+esc(d.email)+(msg?'?subject='+encodeURIComponent(msg):''):'#contact')}
+function lum(hex){var h=hex.replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c}).join('');var r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16);return (0.299*r+0.587*g+0.114*b)/255}
+
+var FONTS={
+ modern:{n:'Modern',h:'Poppins',b:'Inter',w:'Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600'},
+ classic:{n:'Classic serif',h:'Playfair Display',b:'Lora',w:'Playfair+Display:wght@600;700&family=Lora:wght@400;500;600'},
+ friendly:{n:'Friendly',h:'Nunito',b:'Nunito',w:'Nunito:wght@400;600;800'},
+ tech:{n:'Techy',h:'Space Grotesk',b:'Space Grotesk',w:'Space+Grotesk:wght@400;500;700'},
+ bold:{n:'Bold',h:'Archivo Black',b:'Inter',w:'Archivo+Black&family=Inter:wght@400;500;600'},
+ elegant:{n:'Elegant',h:'DM Serif Display',b:'Inter',w:'DM+Serif+Display&family=Inter:wght@400;500;600'}
+};
+var FONT_OPTS=Object.keys(FONTS).map(function(k){return [k,FONTS[k].n]});
+
+/* ============ shared field groups ============ */
+function common(def){
+  return [
+   {g:'Brand & look',open:true,f:[
+    {k:'name',l:'Site / business name',t:'text'},
+    {k:'tagline',l:'Tagline',t:'text'},
+    {k:'accent',l:'Accent color',t:'color'},
+    {k:'mode',l:'Theme',t:'select',o:[['light','Light'],['dark','Dark']]},
+    {k:'font',l:'Font style',t:'select',o:FONT_OPTS},
+    {k:'dir',l:'Text direction',t:'select',o:[['ltr','Left to right (English, Turkish...)'],['rtl','Right to left (Arabic...)']]}
+   ]},
+   {g:'Contact details',f:[
+    {k:'phone',l:'Phone / WhatsApp (with country code)',t:'text'},
+    {k:'email',l:'Email',t:'text'},
+    {k:'address',l:'Address',t:'text'},
+    {k:'hours',l:'Opening hours',t:'text'},
+    {k:'instagram',l:'Instagram or social link',t:'url'},
+    {k:'credit',l:'Show "Made with Overbuild" in footer',t:'check'}
+   ]}
+  ];
+}
+var CDEF={phone:'+90 555 000 00 00',email:'hello@example.com',address:'12 Sample Street, Istanbul',hours:'Mon-Sat 9:00 - 18:00',instagram:'https://instagram.com/',credit:true,dir:'ltr'};
+function mk(o){o.def=Object.assign({},CDEF,o.def);o.groups=common().slice(0,1).concat(o.groups||[],common().slice(1));return o}
+
+/* ============ shared render pieces ============ */
+function foot(d){
+  var c=[];
+  if(d.phone)c.push('<a href="tel:'+esc(d.phone.replace(/\s/g,''))+'">'+esc(d.phone)+'</a>');
+  if(d.email)c.push('<a href="mailto:'+esc(d.email)+'">'+esc(d.email)+'</a>');
+  if(d.address)c.push('<span>'+esc(d.address)+'</span>');
+  if(d.hours)c.push('<span>'+esc(d.hours)+'</span>');
+  var ig=safeUrl(d.instagram);if(ig&&ig!=='#')c.push('<a href="'+ig+'" target="_blank" rel="noopener">Social</a>');
+  return '<footer class="ft" id="contact"><div class="wrap"><div class="ftn">'+esc(d.name)+'</div><div class="ftc">'+c.join('')+'</div>'+(d.credit?'<div class="cr">Made with <a href="#">Overbuild</a></div>':'')+'</div></footer>';
+}
+function contactBtns(d,label){
+  var n=digits(d.phone);
+  return (n?'<a class="btn" href="https://wa.me/'+n+'" target="_blank" rel="noopener">'+esc(label||'WhatsApp us')+'</a>':'')+(d.email?'<a class="btn o" href="mailto:'+esc(d.email)+'">Email</a>':'');
+}
+function nav(d,links){return '<header class="nv"><div class="wrap nvi"><a class="logo" href="#top">'+esc(d.name)+'</a><nav>'+links.map(function(l){return '<a href="#'+l[0]+'">'+esc(l[1])+'</a>'}).join('')+'</nav></div></header>'}
+function items(list,fn){return (list||[]).map(fn).join('')}
+
+/* ============ BASE CSS ============ */
+var BASE='*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:var(--fb),system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.6;-webkit-font-smoothing:antialiased}'+
+'img{max-width:100%;display:block}a{color:inherit}h1,h2,h3,h4{font-family:var(--fh),system-ui,sans-serif;line-height:1.12}'+
+'.wrap{max-width:1100px;margin:0 auto;padding:0 22px}section{padding:72px 0}.btn{display:inline-block;padding:13px 24px;border-radius:var(--r,10px);background:var(--a);color:var(--on);font-weight:600;text-decoration:none;border:2px solid var(--a);margin:4px 8px 4px 0}.btn.o{background:transparent;color:var(--fg);border-color:var(--line)}'+
+'.nv{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}.nvi{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}.logo{font-family:var(--fh);font-weight:800;font-size:20px;text-decoration:none}.nv nav{display:flex;gap:20px;font-size:14px;overflow-x:auto}.nv nav a{text-decoration:none;color:var(--mut);white-space:nowrap}.nv nav a:hover{color:var(--a)}'+
+'.ft{padding:42px 0;border-top:1px solid var(--line);color:var(--mut);font-size:14px}.ftn{font-family:var(--fh);font-weight:700;color:var(--fg);font-size:18px;margin-bottom:8px}.ftc{display:flex;flex-wrap:wrap;gap:6px 22px}.cr{margin-top:14px;font-size:12px;opacity:.7}.cr a{text-decoration:underline}'+
+'.mut{color:var(--mut)}.sec-t{font-size:clamp(26px,4vw,38px);margin-bottom:12px}.sec-s{color:var(--mut);max-width:620px;margin-bottom:34px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r,14px);padding:24px}.cov{width:100%;height:100%;object-fit:cover}'+
+'@media(max-width:640px){section{padding:48px 0}.nv nav{gap:14px}}';
+
+/* ============ TEMPLATES ============ */
+var T=[];
+
+/* 1 Business */
+T.push(mk({id:'business',name:'Northline',cat:'Business',desc:'Clean company site with services, numbers and reviews.',
+ def:{name:'Northline Consulting',tagline:'Practical advice that grows your business',accent:'#1f6feb',mode:'light',font:'modern',heroImg:'',heroTitle:'We help local businesses grow with confidence',heroText:'Strategy, marketing and operations support from a small team that answers the phone.',cta:'Book a free call',about:'Northline is a team of advisors with ten years of hands-on experience. We keep things simple, honest and measurable.',
+  services:[{title:'Strategy',text:'A clear plan for the next 12 months.'},{title:'Marketing',text:'Get found online and keep customers coming back.'},{title:'Operations',text:'Save time with simple, repeatable processes.'}],
+  stats:[{num:'10+',label:'Years'},{num:'250',label:'Clients'},{num:'98%',label:'Happy'}],
+  reviews:[{quote:'They turned our messy ideas into a plan we could actually follow.',who:'Mira, cafe owner'},{quote:'Fast, friendly and always honest with us.',who:'Daniel, shop owner'}]},
+ groups:[{g:'Hero',open:true,f:[{k:'heroTitle',l:'Headline',t:'text'},{k:'heroText',l:'Intro text',t:'area'},{k:'cta',l:'Button text',t:'text'},{k:'heroImg',l:'Hero image',t:'img'}]},{g:'About',f:[{k:'about',l:'About text',t:'area'}]}],
+ lists:[{k:'services',l:'Services',n:'Service',f:[{k:'title',l:'Title',t:'text'},{k:'text',l:'Description',t:'area'}]},{k:'stats',l:'Numbers',n:'Number',f:[{k:'num',l:'Number',t:'text'},{k:'label',l:'Label',t:'text'}]},{k:'reviews',l:'Customer reviews',n:'Review',f:[{k:'quote',l:'Quote',t:'area'},{k:'who',l:'Name',t:'text'}]}],
+ css:'.hero{padding:60px 0}.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:42px;align-items:center}.hero h1{font-size:clamp(32px,5vw,54px);margin-bottom:16px}.hero p{color:var(--mut);margin-bottom:22px;font-size:18px}.hero .pic{border-radius:22px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 24px 60px rgba(0,0,0,.18)}.st{display:flex;gap:40px;flex-wrap:wrap;margin-top:26px}.st b{display:block;font-size:34px;color:var(--a);font-family:var(--fh)}.band{background:var(--a);color:var(--on);text-align:center}.band .btn{background:var(--on);color:var(--a);border-color:var(--on)}.q{font-size:18px}.q small{display:block;margin-top:10px;color:var(--mut)}@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}',
+ html:function(d){return nav(d,[['services','Services'],['about','About'],['reviews','Reviews'],['contact','Contact']])+
+ '<section class="hero" id="top"><div class="wrap"><div><h1>'+esc(d.heroTitle)+'</h1><p>'+nl(d.heroText)+'</p><a class="btn" href="'+waLink(d,'Hello')+'">'+esc(d.cta)+'</a><a class="btn o" href="#services">Our services</a></div><div class="pic">'+im(d.heroImg,'hero-biz','','cov')+'</div></div></section>'+
+ '<section id="services"><div class="wrap"><h2 class="sec-t">What we do</h2><div class="g3">'+items(d.services,function(s){return '<div class="card"><h3>'+esc(s.title)+'</h3><p class="mut" style="margin-top:8px">'+nl(s.text)+'</p></div>'})+'</div></div></section>'+
+ '<section id="about" style="background:var(--card)"><div class="wrap"><h2 class="sec-t">About us</h2><p class="mut" style="max-width:720px;font-size:18px">'+nl(d.about)+'</p><div class="st">'+items(d.stats,function(s){return '<div><b>'+esc(s.num)+'</b>'+esc(s.label)+'</div>'})+'</div></div></section>'+
+ '<section id="reviews"><div class="wrap"><h2 class="sec-t">What clients say</h2><div class="g2">'+items(d.reviews,function(r){return '<div class="card q">&ldquo;'+nl(r.quote)+'&rdquo;<small>'+esc(r.who)+'</small></div>'})+'</div></div></section>'+
+ '<section class="band"><div class="wrap"><h2 class="sec-t">Ready to talk?</h2>'+contactBtns(d,d.cta)+'</div></section>'+foot(d)}}));
+
+/* 2 Portfolio */
+T.push(mk({id:'portfolio',name:'Folio',cat:'Portfolio',desc:'Big type and a project grid for designers and makers.',
+ def:{name:'Lena Hart',tagline:'Designer & illustrator based in Istanbul',accent:'#ff5a36',mode:'dark',font:'bold',intro:'I design brands, posters and small apps for people who care how things look and feel.',about:'I have worked with studios and founders for eight years. I like clear ideas, strong type and honest feedback.',
+  projects:[{title:'Harbor Coffee',tag:'Branding',img:''},{title:'Night Market',tag:'Poster series',img:''},{title:'Pocket Garden',tag:'Mobile app',img:''},{title:'Kite Festival',tag:'Illustration',img:''},{title:'Atlas Books',tag:'Packaging',img:''},{title:'Tidal',tag:'Website',img:''}]},
+ groups:[{g:'Intro',open:true,f:[{k:'intro',l:'Intro text',t:'area'},{k:'about',l:'About text',t:'area'}]}],
+ lists:[{k:'projects',l:'Projects',n:'Project',f:[{k:'title',l:'Title',t:'text'},{k:'tag',l:'Category',t:'text'},{k:'img',l:'Image',t:'img'}]}],
+ css:'.big{padding:90px 0 40px}.big h1{font-size:clamp(46px,11vw,130px);line-height:.95;text-transform:uppercase;letter-spacing:-.02em}.big p{max-width:560px;margin-top:22px;font-size:19px;color:var(--mut)}.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}.pj{position:relative;border-radius:var(--r,6px);overflow:hidden;aspect-ratio:4/3;background:var(--card)}.pj .cap{position:absolute;left:0;right:0;bottom:0;padding:50px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff}.pj .cap small{opacity:.8}.pj .cov{transition:transform .5s}.pj:hover .cov{transform:scale(1.06)}',
+ html:function(d){return nav(d,[['work','Work'],['about','About'],['contact','Contact']])+
+ '<section class="big" id="top"><div class="wrap"><h1>'+esc(d.name)+'</h1><p style="color:var(--a);font-weight:600;margin-top:14px">'+esc(d.tagline)+'</p><p>'+nl(d.intro)+'</p></div></section>'+
+ '<section id="work" style="padding-top:30px"><div class="wrap"><div class="pg">'+items(d.projects,function(p,i){return '<div class="pj">'+im(p.img,'pj'+i+p.title,p.title,'cov')+'<div class="cap"><b>'+esc(p.title)+'</b><br><small>'+esc(p.tag)+'</small></div></div>'})+'</div></div></section>'+
+ '<section id="about"><div class="wrap"><h2 class="sec-t">About</h2><p class="mut" style="max-width:700px;font-size:18px">'+nl(d.about)+'</p><p style="margin-top:20px">'+contactBtns(d,'Work with me')+'</p></div></section>'+foot(d)}}));
+
+/* 3 Restaurant */
+T.push(mk({id:'restaurant',name:'Ember',cat:'Restaurant',desc:'Menu with prices, opening hours and reservations.',
+ def:{name:'Ember Kitchen',tagline:'Wood-fired food, made fresh every day',accent:'#d9480f',mode:'dark',font:'classic',heroImg:'',about:'A small family kitchen cooking over real fire. Seasonal produce, slow bread and a table that is always open to friends.',cta:'Reserve a table',
+  menu:[{name:'Smoked eggplant',desc:'Tahini, pomegranate, warm bread',price:'$9'},{name:'Charred flatbread',desc:'Garlic butter, herbs',price:'$6'},{name:'Lamb skewers',desc:'Sumac onion, yogurt',price:'$18'},{name:'Fire-roasted chicken',desc:'Lemon, potatoes, greens',price:'$16'},{name:'Baklava',desc:'Pistachio, honey',price:'$7'},{name:'Fresh mint lemonade',desc:'Homemade',price:'$4'}]},
+ groups:[{g:'Hero',open:true,f:[{k:'heroImg',l:'Background photo',t:'img'},{k:'about',l:'About text',t:'area'},{k:'cta',l:'Button text',t:'text'}]}],
+ lists:[{k:'menu',l:'Menu items',n:'Dish',f:[{k:'name',l:'Name',t:'text'},{k:'desc',l:'Description',t:'text'},{k:'price',l:'Price',t:'text'}]}],
+ css:'.rh{min-height:82vh;display:grid;place-items:center;text-align:center;color:#fff;background-size:cover;background-position:center;position:relative}.rh::before{content:"";position:absolute;inset:0;background:rgba(10,8,6,.58)}.rh>div{position:relative;padding:20px}.rh h1{font-size:clamp(40px,8vw,84px);margin-bottom:12px}.rh p{font-size:19px;opacity:.9;margin-bottom:22px}.mn{columns:2;column-gap:46px}.mi{break-inside:avoid;padding:14px 0;border-bottom:1px dashed var(--line)}.mi div{display:flex;justify-content:space-between;gap:12px;font-family:var(--fh);font-size:19px}.mi b{color:var(--a)}.mi p{color:var(--mut);font-size:14px}.hr{text-align:center}@media(max-width:700px){.mn{columns:1}}',
+ html:function(d){return nav(d,[['menu','Menu'],['about','Story'],['contact','Visit us']])+
+ '<div class="rh" id="top" style="background-image:'+bgimg(d.heroImg,'rest')+'"><div><h1>'+esc(d.name)+'</h1><p>'+esc(d.tagline)+'</p><a class="btn" href="'+waLink(d,'Table reservation')+'">'+esc(d.cta)+'</a></div></div>'+
+ '<section id="menu"><div class="wrap"><h2 class="sec-t" style="text-align:center;margin-bottom:34px">Menu</h2><div class="mn">'+items(d.menu,function(m){return '<div class="mi"><div><span>'+esc(m.name)+'</span><b>'+esc(m.price)+'</b></div><p>'+esc(m.desc)+'</p></div>'})+'</div></div></section>'+
+ '<section id="about" style="background:var(--card)" class="hr"><div class="wrap"><h2 class="sec-t">Our story</h2><p class="mut" style="max-width:640px;margin:0 auto;font-size:18px">'+nl(d.about)+'</p><p style="margin-top:22px;font-family:var(--fh);font-size:20px">'+esc(d.hours)+'</p></div></section>'+foot(d)}}));
+
+/* 4 Shop */
+T.push(mk({id:'shop',name:'Corner Shop',cat:'Online shop',desc:'Product grid with order buttons that open WhatsApp or email.',
+ def:{name:'Corner Shop',tagline:'Handmade goods for everyday life',accent:'#e11d48',mode:'light',font:'friendly',bar:'Free delivery on orders over $50',heroTitle:'Small things, made with care',heroText:'Ceramics, candles and textiles from local makers.',heroImg:'',currency:'$',
+  products:[{name:'Ceramic mug',price:'18',tag:'New',img:''},{name:'Soy candle',price:'14',tag:'',img:''},{name:'Linen tote',price:'22',tag:'Sale',img:''},{name:'Wooden tray',price:'35',tag:'',img:''},{name:'Wool blanket',price:'64',tag:'',img:''},{name:'Plant pot',price:'12',tag:'New',img:''}]},
+ groups:[{g:'Shop',open:true,f:[{k:'bar',l:'Top announcement bar',t:'text'},{k:'heroTitle',l:'Headline',t:'text'},{k:'heroText',l:'Intro text',t:'text'},{k:'heroImg',l:'Banner image',t:'img'},{k:'currency',l:'Currency symbol',t:'text'}]}],
+ lists:[{k:'products',l:'Products',n:'Product',f:[{k:'name',l:'Name',t:'text'},{k:'price',l:'Price',t:'text'},{k:'tag',l:'Label (New, Sale...)',t:'text'},{k:'img',l:'Photo',t:'img'}]}],
+ css:'.bar{background:var(--fg);color:var(--bg);text-align:center;font-size:13px;padding:8px}.sh{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;background:var(--card)}.sh>div{padding:60px 8%;display:flex;flex-direction:column;justify-content:center}.sh h1{font-size:clamp(30px,4.6vw,50px);margin-bottom:12px}.sh .im{padding:0;min-height:320px}.pgd{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}.pr .ph{position:relative;aspect-ratio:1;border-radius:var(--r,14px);overflow:hidden;background:var(--card)}.pr .tg{position:absolute;left:10px;top:10px;background:var(--a);color:var(--on);font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}.pr h3{font-size:17px;margin-top:10px}.pr .p{color:var(--a);font-weight:700}.pr .btn{width:100%;text-align:center;margin:8px 0 0;padding:10px}@media(max-width:760px){.sh{grid-template-columns:1fr}}',
+ html:function(d){return (d.bar?'<div class="bar">'+esc(d.bar)+'</div>':'')+nav(d,[['shop','Shop'],['contact','Contact']])+
+ '<div class="sh" id="top"><div><h1>'+esc(d.heroTitle)+'</h1><p class="mut" style="margin-bottom:18px">'+esc(d.heroText)+'</p><div><a class="btn" href="#shop">Shop now</a></div></div><div class="im">'+im(d.heroImg,'shopb','','cov')+'</div></div>'+
+ '<section id="shop"><div class="wrap"><h2 class="sec-t">Products</h2><div class="pgd">'+items(d.products,function(p,i){return '<div class="pr"><div class="ph">'+im(p.img,'prod'+i+p.name,p.name,'cov')+(p.tag?'<span class="tg">'+esc(p.tag)+'</span>':'')+'</div><h3>'+esc(p.name)+'</h3><div class="p">'+esc(d.currency)+esc(p.price)+'</div><a class="btn" href="'+waLink(d,'I want to order: '+p.name)+'">Order</a></div>'})+'</div></div></section>'+foot(d)}}));
+
+/* 5 Blog */
+T.push(mk({id:'blog',name:'Inkwell',cat:'Blog',desc:'Quiet reading layout with an author box.',
+ def:{name:'The Slow Notebook',tagline:'Notes on travel, food and small joys',accent:'#2f6f5e',mode:'light',font:'classic',author:'Sara Voss',bio:'Writer and part-time wanderer. I write about places worth slowing down for.',authorImg:'',
+  posts:[{title:'Three days in Cappadocia',date:'12 Nov 2026',text:'Balloons at sunrise, cave hotels and the best lentil soup I have had. A short guide to doing it slowly.',img:''},{title:'How I pack for a month',date:'28 Oct 2026',text:'One bag, five outfits and a few small rules that keep trips light.',img:''},{title:'The bakery on the corner',date:'3 Oct 2026',text:'Why a good local bakery tells you more about a city than a museum.',img:''}]},
+ groups:[{g:'Author',open:true,f:[{k:'author',l:'Author name',t:'text'},{k:'bio',l:'Short bio',t:'area'},{k:'authorImg',l:'Author photo',t:'img'}]}],
+ lists:[{k:'posts',l:'Posts',n:'Post',f:[{k:'title',l:'Title',t:'text'},{k:'date',l:'Date',t:'text'},{k:'text',l:'Excerpt',t:'area'},{k:'img',l:'Image',t:'img'}]}],
+ css:'.mast{text-align:center;padding:60px 0 30px;border-bottom:3px double var(--line)}.mast h1{font-size:clamp(36px,7vw,72px)}.lay{display:grid;grid-template-columns:2fr 1fr;gap:46px;padding:46px 0}.po{display:grid;grid-template-columns:200px 1fr;gap:22px;padding:24px 0;border-bottom:1px solid var(--line)}.po .pi{aspect-ratio:4/3;border-radius:8px;overflow:hidden}.po small{color:var(--a);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:12px}.po h2{font-size:26px;margin:4px 0 8px}.au{text-align:center;position:sticky;top:90px;align-self:start}.au .av{width:120px;height:120px;border-radius:50%;overflow:hidden;margin:0 auto 14px}@media(max-width:760px){.lay{grid-template-columns:1fr}.po{grid-template-columns:1fr}}',
+ html:function(d){return nav(d,[['posts','Posts'],['about','About'],['contact','Contact']])+
+ '<div class="mast" id="top"><div class="wrap"><h1>'+esc(d.name)+'</h1><p class="mut" style="margin-top:8px">'+esc(d.tagline)+'</p></div></div>'+
+ '<div class="wrap lay"><main id="posts">'+items(d.posts,function(p,i){return '<article class="po"><div class="pi">'+im(p.img,'post'+i+p.title,'','cov')+'</div><div><small>'+esc(p.date)+'</small><h2>'+esc(p.title)+'</h2><p class="mut">'+nl(p.text)+'</p></div></article>'})+'</main>'+
+ '<aside class="au card" id="about"><div class="av">'+im(d.authorImg,'author','','cov')+'</div><h3>'+esc(d.author)+'</h3><p class="mut" style="margin-top:8px">'+nl(d.bio)+'</p></aside></div>'+foot(d)}}));
+
+/* 6 Landing */
+T.push(mk({id:'landing',name:'Launchpad',cat:'Landing page',desc:'One-page product launch with features and questions.',
+ def:{name:'Orbit App',tagline:'Plan your week in two minutes',accent:'#7c3aed',mode:'dark',font:'tech',heroTitle:'Plan your week in two minutes',heroText:'Orbit turns your to-dos into a calm, realistic schedule. Free to start.',cta:'Get early access',ctaLink:'#contact',heroImg:'',
+  features:[{title:'Smart planning',text:'Drop tasks in and see them placed on your calendar.'},{title:'Focus mode',text:'One task at a time, no noise.'},{title:'Works offline',text:'Your plan is always there, even on the plane.'},{title:'Private by default',text:'Your data stays on your device.'}],
+  faqs:[{q:'Is it free?',a:'Yes, the basic plan is free forever.'},{q:'Which devices?',a:'Phone, tablet and computer.'},{q:'Can I export my data?',a:'Anytime, in one click.'}]},
+ groups:[{g:'Hero',open:true,f:[{k:'heroTitle',l:'Headline',t:'text'},{k:'heroText',l:'Intro text',t:'area'},{k:'cta',l:'Button text',t:'text'},{k:'ctaLink',l:'Button link',t:'url'},{k:'heroImg',l:'Product image',t:'img'}]}],
+ lists:[{k:'features',l:'Features',n:'Feature',f:[{k:'title',l:'Title',t:'text'},{k:'text',l:'Description',t:'area'}]},{k:'faqs',l:'Questions',n:'Question',f:[{k:'q',l:'Question',t:'text'},{k:'a',l:'Answer',t:'area'}]}],
+ css:'.lh{text-align:center;padding:90px 0 40px;background:radial-gradient(60% 50% at 50% 0%,color-mix(in srgb,var(--a) 40%,transparent),transparent)}.lh h1{font-size:clamp(36px,7vw,72px);max-width:880px;margin:0 auto 16px}.lh p{max-width:560px;margin:0 auto 24px;font-size:19px;color:var(--mut)}.shot{max-width:880px;margin:44px auto 0;border-radius:18px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/9;box-shadow:0 30px 80px rgba(0,0,0,.35)}.fi{font-size:34px;color:var(--a);font-weight:800;font-family:var(--fh)}details{border-bottom:1px solid var(--line);padding:16px 0}summary{cursor:pointer;font-weight:600;font-size:17px}details p{color:var(--mut);margin-top:8px}',
+ html:function(d){return nav(d,[['features','Features'],['faq','FAQ'],['contact','Contact']])+
+ '<div class="lh" id="top"><div class="wrap"><h1>'+esc(d.heroTitle)+'</h1><p>'+nl(d.heroText)+'</p><a class="btn" href="'+(safeUrl(d.ctaLink)||'#contact')+'">'+esc(d.cta)+'</a><div class="shot">'+im(d.heroImg,'lshot','','cov')+'</div></div></div>'+
+ '<section id="features"><div class="wrap"><h2 class="sec-t">Everything you need</h2><div class="g2" style="margin-top:26px">'+items(d.features,function(f,i){return '<div class="card"><div class="fi">0'+(i+1)+'</div><h3 style="margin:6px 0">'+esc(f.title)+'</h3><p class="mut">'+nl(f.text)+'</p></div>'})+'</div></div></section>'+
+ '<section id="faq"><div class="wrap" style="max-width:760px"><h2 class="sec-t">Questions</h2>'+items(d.faqs,function(f){return '<details><summary>'+esc(f.q)+'</summary><p>'+nl(f.a)+'</p></details>'})+'</div></section>'+foot(d)}}));
+
+/* 7 Agency */
+T.push(mk({id:'agency',name:'Studio Bold',cat:'Agency',desc:'Loud, confident type for studios and creative teams.',
+ def:{name:'BOLD/STUDIO',tagline:'Creative studio for brands that want to be remembered',accent:'#c6f432',mode:'dark',font:'bold',heroTitle:'We make brands impossible to ignore',about:'A small studio of designers, writers and developers. We work with founders and teams who want something sharper than the usual.',
+  services:[{title:'Brand identity',text:'Logo, color, type and voice.'},{title:'Websites',text:'Fast, clear and built to convert.'},{title:'Campaigns',text:'Ideas that travel across social and print.'},{title:'Motion',text:'Short films and animated logos.'}],
+  work:[{title:'Nova Bikes',text:'Brand and website',img:''},{title:'Tea & Co',text:'Packaging',img:''},{title:'City Run',text:'Campaign',img:''}]},
+ groups:[{g:'Hero',open:true,f:[{k:'heroTitle',l:'Headline',t:'text'},{k:'about',l:'About text',t:'area'}]}],
+ lists:[{k:'services',l:'Services',n:'Service',f:[{k:'title',l:'Title',t:'text'},{k:'text',l:'Description',t:'text'}]},{k:'work',l:'Case studies',n:'Case',f:[{k:'title',l:'Title',t:'text'},{k:'text',l:'Type',t:'text'},{k:'img',l:'Image',t:'img'}]}],
+ css:'.ah{padding:90px 0 50px}.ah h1{font-size:clamp(40px,9vw,120px);text-transform:uppercase;line-height:.95;letter-spacing:-.02em}.ah h1 span{color:var(--a)}.sv{display:flex;gap:20px;align-items:baseline;padding:22px 0;border-top:2px solid var(--fg)}.sv b{font-family:var(--fh);font-size:14px;color:var(--a)}.sv h3{font-size:clamp(24px,4vw,44px);text-transform:uppercase;flex:1}.sv p{color:var(--mut);max-width:260px;font-size:14px}.cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0}.cs div{position:relative;aspect-ratio:1;overflow:hidden}.cs span{position:absolute;left:16px;bottom:14px;background:var(--a);color:var(--on);padding:6px 12px;font-weight:700;text-transform:uppercase;font-size:13px}@media(max-width:640px){.sv{flex-wrap:wrap}}',
+ html:function(d){var t=String(d.heroTitle).split(' ');var last=t.pop();return nav(d,[['services','Services'],['work','Work'],['contact','Contact']])+
+ '<section class="ah" id="top"><div class="wrap"><h1>'+esc(t.join(' '))+' <span>'+esc(last)+'</span></h1><p class="mut" style="max-width:620px;margin-top:24px;font-size:19px">'+nl(d.about)+'</p><p style="margin-top:20px">'+contactBtns(d,'Start a project')+'</p></div></section>'+
+ '<section id="services" style="padding-top:20px"><div class="wrap">'+items(d.services,function(s,i){return '<div class="sv"><b>0'+(i+1)+'</b><h3>'+esc(s.title)+'</h3><p>'+esc(s.text)+'</p></div>'})+'</div></section>'+
+ '<section id="work" style="padding:0"><div class="cs">'+items(d.work,function(w,i){return '<div>'+im(w.img,'cs'+i+w.title,w.title,'cov')+'<span>'+esc(w.title)+' · '+esc(w.text)+'</span></div>'})+'</div></section>'+foot(d)}}));
+
+/* 8 Personal / CV */
+T.push(mk({id:'personal',name:'Hello',cat:'Personal / CV',desc:'About-me page with skills and experience timeline.',
+ def:{name:'Omar Khalil',tagline:'Front-end developer',accent:'#0ea5a4',mode:'light',font:'modern',photo:'',bio:'I build fast, friendly websites and small tools. I enjoy turning rough ideas into something people actually use.',
+  skills:[{s:'HTML & CSS'},{s:'JavaScript'},{s:'React'},{s:'Design'},{s:'English'},{s:'Arabic'}],
+  jobs:[{role:'Front-end developer',place:'Pixel Works',years:'2023 - now',text:'Building web apps for retail clients.'},{role:'Junior developer',place:'Nile Studio',years:'2021 - 2023',text:'Landing pages and small business sites.'},{role:'B.Sc. Computer Science',place:'Cairo University',years:'2017 - 2021',text:''}]},
+ groups:[{g:'About you',open:true,f:[{k:'photo',l:'Your photo',t:'img'},{k:'bio',l:'Bio',t:'area'}]}],
+ lists:[{k:'skills',l:'Skills',n:'Skill',f:[{k:'s',l:'Skill',t:'text'}]},{k:'jobs',l:'Experience & education',n:'Entry',f:[{k:'role',l:'Title',t:'text'},{k:'place',l:'Place',t:'text'},{k:'years',l:'Years',t:'text'},{k:'text',l:'Details',t:'area'}]}],
+ css:'.ph1{padding:70px 0 30px}.ph1 .wrap{display:flex;gap:36px;align-items:center;flex-wrap:wrap}.av{width:180px;height:180px;border-radius:50%;overflow:hidden;border:5px solid var(--a);flex:none}.ph1 h1{font-size:clamp(34px,6vw,60px)}.ph1 .r{color:var(--a);font-weight:600;font-size:20px}.tags{display:flex;flex-wrap:wrap;gap:10px}.tags span{padding:7px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px}.tl{border-left:3px solid var(--a);padding-left:22px}.tl>div{margin-bottom:26px;position:relative}.tl>div::before{content:"";position:absolute;left:-30px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--a)}.tl small{color:var(--mut)}',
+ html:function(d){return nav(d,[['skills','Skills'],['exp','Experience'],['contact','Contact']])+
+ '<section class="ph1" id="top"><div class="wrap"><div class="av">'+im(d.photo,'me','','cov')+'</div><div style="flex:1;min-width:260px"><h1>'+esc(d.name)+'</h1><div class="r">'+esc(d.tagline)+'</div><p class="mut" style="margin:12px 0;max-width:560px;font-size:18px">'+nl(d.bio)+'</p>'+contactBtns(d,'Message me')+'</div></div></section>'+
+ '<section id="skills" style="padding:30px 0"><div class="wrap"><h2 class="sec-t">Skills</h2><div class="tags">'+items(d.skills,function(s){return '<span>'+esc(s.s)+'</span>'})+'</div></div></section>'+
+ '<section id="exp"><div class="wrap"><h2 class="sec-t">Experience</h2><div class="tl">'+items(d.jobs,function(j){return '<div><small>'+esc(j.years)+'</small><h3>'+esc(j.role)+'</h3><b class="mut">'+esc(j.place)+'</b><p class="mut">'+nl(j.text)+'</p></div>'})+'</div></div></section>'+foot(d)}}));
+
+/* 9 Event */
+T.push(mk({id:'event',name:'Gather',cat:'Event',desc:'Conference or party page with countdown, schedule and speakers.',
+ def:{name:'Design Day 2027',tagline:'One day of talks, workshops and good coffee',accent:'#f59e0b',mode:'dark',font:'modern',date:'2027-03-20',time:'09:00',venue:'Kadikoy Cultural Center, Istanbul',cta:'Get your ticket',ctaLink:'',heroImg:'',
+  schedule:[{time:'09:00',title:'Doors open & coffee',text:''},{time:'10:00',title:'Opening talk',text:'Why simple design wins.'},{time:'12:00',title:'Lunch',text:''},{time:'13:30',title:'Workshops',text:'Pick one of three hands-on sessions.'},{time:'17:00',title:'Closing party',text:'Music and snacks.'}],
+  speakers:[{name:'Ayla Demir',role:'Product designer',img:''},{name:'Jonas Weber',role:'Type designer',img:''},{name:'Nour Haddad',role:'Illustrator',img:''}]},
+ groups:[{g:'Event',open:true,f:[{k:'date',l:'Date',t:'date'},{k:'time',l:'Start time',t:'text'},{k:'venue',l:'Venue',t:'text'},{k:'cta',l:'Ticket button text',t:'text'},{k:'ctaLink',l:'Ticket link (leave empty to use WhatsApp)',t:'url'},{k:'heroImg',l:'Background image',t:'img'}]}],
+ lists:[{k:'schedule',l:'Schedule',n:'Session',f:[{k:'time',l:'Time',t:'text'},{k:'title',l:'Title',t:'text'},{k:'text',l:'Details',t:'text'}]},{k:'speakers',l:'Speakers',n:'Speaker',f:[{k:'name',l:'Name',t:'text'},{k:'role',l:'Role',t:'text'},{k:'img',l:'Photo',t:'img'}]}],
+ css:'.eh{min-height:84vh;display:grid;place-items:center;text-align:center;background-size:cover;background-position:center;position:relative;color:#fff}.eh::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,10,16,.7),rgba(8,10,16,.85))}.eh>div{position:relative;padding:24px}.eh h1{font-size:clamp(38px,8vw,88px);margin:10px 0}.eh .when{color:var(--a);font-weight:700;letter-spacing:.1em;text-transform:uppercase}.cd{display:flex;justify-content:center;gap:14px;margin:26px 0}.cd div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px 16px;min-width:74px}.cd b{display:block;font-size:30px;font-family:var(--fh)}.cd small{font-size:11px;text-transform:uppercase;letter-spacing:.1em;opacity:.8}.sc{display:grid;grid-template-columns:100px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}.sc b{color:var(--a);font-family:var(--fh)}.sp{text-align:center}.sp .av{width:140px;height:140px;border-radius:50%;overflow:hidden;margin:0 auto 10px}',
+ html:function(d){
+  var ds=''; try{ds=new Date(d.date+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}catch(e){}
+  var link=safeUrl(d.ctaLink)||waLink(d,'Tickets: '+d.name);
+  return nav(d,[['schedule','Schedule'],['speakers','Speakers'],['contact','Venue']])+
+ '<div class="eh" id="top" style="background-image:'+bgimg(d.heroImg,'ev')+'"><div><div class="when">'+esc(ds)+' · '+esc(d.time)+'</div><h1>'+esc(d.name)+'</h1><p style="font-size:19px;opacity:.9">'+esc(d.tagline)+'</p><div class="cd" data-date="'+esc(d.date)+'T'+esc(/^\d{1,2}:\d{2}$/.test(d.time)?d.time:'00:00')+':00"><div><b>--</b><small>Days</small></div><div><b>--</b><small>Hours</small></div><div><b>--</b><small>Min</small></div><div><b>--</b><small>Sec</small></div></div><a class="btn" href="'+link+'">'+esc(d.cta)+'</a><p style="margin-top:12px;opacity:.85">'+esc(d.venue)+'</p></div></div>'+
+ '<section id="schedule"><div class="wrap" style="max-width:800px"><h2 class="sec-t">Schedule</h2>'+items(d.schedule,function(s){return '<div class="sc"><b>'+esc(s.time)+'</b><div><h3 style="font-size:19px">'+esc(s.title)+'</h3><span class="mut">'+esc(s.text)+'</span></div></div>'})+'</div></section>'+
+ '<section id="speakers" style="background:var(--card)"><div class="wrap"><h2 class="sec-t">Speakers</h2><div class="g3">'+items(d.speakers,function(s,i){return '<div class="sp"><div class="av">'+im(s.img,'sp'+i+s.name,s.name,'cov')+'</div><h3 style="font-size:18px">'+esc(s.name)+'</h3><span class="mut">'+esc(s.role)+'</span></div>'})+'</div></div></section>'+foot(d)+
+ '<script>(function(){var e=document.querySelector(".cd");if(!e)return;var t=new Date(e.getAttribute("data-date")).getTime();function p(){var s=Math.max(0,Math.floor((t-Date.now())/1000)),v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60],b=e.querySelectorAll("b");for(var i=0;i<4;i++)b[i].textContent=String(v[i]).padStart(2,"0")}p();setInterval(p,1000)})()<\/script>'}}));
+
+/* 10 Photography */
+T.push(mk({id:'photo',name:'Lens',cat:'Photography',desc:'Minimal gallery that lets the pictures speak.',
+ def:{name:'Mara Quinn Photography',tagline:'Weddings, portraits and travel',accent:'#e5e5e5',mode:'dark',font:'elegant',bio:'I photograph people and places in natural light. Available for weddings, portraits and travel stories.',
+  shots:[{cap:'Golden hour',img:''},{cap:'The harbor',img:''},{cap:'Quiet morning',img:''},{cap:'City lights',img:''},{cap:'Wedding day',img:''},{cap:'Mountain road',img:''},{cap:'Portrait',img:''},{cap:'Market',img:''}]},
+ groups:[{g:'About',open:true,f:[{k:'bio',l:'Short bio',t:'area'}]}],
+ lists:[{k:'shots',l:'Photos',n:'Photo',f:[{k:'cap',l:'Caption',t:'text'},{k:'img',l:'Photo',t:'img'}]}],
+ css:'.pt{text-align:center;padding:70px 0 30px}.pt h1{font-size:clamp(32px,6vw,64px);font-weight:400}.mas{columns:3 260px;column-gap:14px}.mas figure{break-inside:avoid;margin-bottom:14px;position:relative;overflow:hidden;border-radius:4px}.mas figure:nth-child(3n+1) img{aspect-ratio:3/4}.mas figure:nth-child(3n+2) img{aspect-ratio:1}.mas figure:nth-child(3n) img{aspect-ratio:4/5}.mas img{width:100%;object-fit:cover}.mas figcaption{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-size:14px;opacity:0;transition:opacity .3s}.mas figure:hover figcaption{opacity:1}@media(hover:none){.mas figcaption{opacity:1}}',
+ html:function(d){return nav(d,[['gallery','Gallery'],['contact','Contact']])+
+ '<div class="pt" id="top"><div class="wrap"><h1>'+esc(d.name)+'</h1><p class="mut" style="margin-top:10px">'+esc(d.tagline)+'</p></div></div>'+
+ '<section id="gallery" style="padding-top:20px"><div class="wrap"><div class="mas">'+items(d.shots,function(s,i){return '<figure>'+im(s.img,'shot'+i+s.cap,s.cap)+'<figcaption>'+esc(s.cap)+'</figcaption></figure>'})+'</div></div></section>'+
+ '<section style="text-align:center;padding-top:20px"><div class="wrap"><p class="mut" style="max-width:560px;margin:0 auto 18px">'+nl(d.bio)+'</p>'+contactBtns(d,'Book a session')+'</div></section>'+foot(d)}}));
+
+/* 11 Fitness */
+T.push(mk({id:'fitness',name:'Pulse',cat:'Gym & wellness',desc:'Classes, plans and a strong call to action.',
+ def:{name:'PULSE GYM',tagline:'Train hard. Feel great.',accent:'#ef4444',mode:'dark',font:'bold',heroTitle:'Your first week is on us',heroText:'Strength, cardio and yoga classes for every level. Friendly coaches, no judgment.',cta:'Claim free week',heroImg:'',
+  classes:[{title:'Strength',text:'Mon / Wed / Fri · 18:00'},{title:'HIIT',text:'Tue / Thu · 07:00'},{title:'Yoga',text:'Sat · 10:00'},{title:'Boxing',text:'Wed · 20:00'}],
+  plans:[{name:'Basic',price:'$20/mo',perks:'Gym access\nLocker'},{name:'Plus',price:'$35/mo',perks:'Gym access\nAll classes\nLocker'},{name:'Pro',price:'$55/mo',perks:'Everything in Plus\n2 personal sessions'}]},
+ groups:[{g:'Hero',open:true,f:[{k:'heroTitle',l:'Headline',t:'text'},{k:'heroText',l:'Intro text',t:'area'},{k:'cta',l:'Button text',t:'text'},{k:'heroImg',l:'Background image',t:'img'}]}],
+ lists:[{k:'classes',l:'Classes',n:'Class',f:[{k:'title',l:'Name',t:'text'},{k:'text',l:'When',t:'text'}]},{k:'plans',l:'Membership plans',n:'Plan',f:[{k:'name',l:'Name',t:'text'},{k:'price',l:'Price',t:'text'},{k:'perks',l:'What is included (one per line)',t:'area'}]}],
+ css:'.fh{min-height:80vh;display:flex;align-items:center;background-size:cover;background-position:center;position:relative;color:#fff}.fh::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.3))}.fh .wrap{position:relative}.fh h1{font-size:clamp(40px,8vw,92px);text-transform:uppercase;max-width:760px}.fh p{max-width:520px;margin:14px 0 22px;font-size:19px}.cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.cl div{border-left:5px solid var(--a);background:var(--card);padding:22px}.cl h3{text-transform:uppercase;font-size:22px}.pl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}.pl .card{text-align:center}.pl .pp{font-family:var(--fh);font-size:34px;color:var(--a);margin:6px 0 12px}.pl ul{list-style:none;color:var(--mut)}.pl li{padding:6px 0;border-top:1px solid var(--line)}',
+ html:function(d){return nav(d,[['classes','Classes'],['plans','Plans'],['contact','Visit']])+
+ '<div class="fh" id="top" style="background-image:'+bgimg(d.heroImg,'fit')+'"><div class="wrap"><h1>'+esc(d.heroTitle)+'</h1><p>'+nl(d.heroText)+'</p><a class="btn" href="'+waLink(d,d.cta)+'">'+esc(d.cta)+'</a></div></div>'+
+ '<section id="classes"><div class="wrap"><h2 class="sec-t">Classes</h2><div class="cl">'+items(d.classes,function(c){return '<div><h3>'+esc(c.title)+'</h3><p class="mut">'+esc(c.text)+'</p></div>'})+'</div></div></section>'+
+ '<section id="plans" style="background:var(--card)"><div class="wrap"><h2 class="sec-t">Membership</h2><div class="pl">'+items(d.plans,function(p){return '<div class="card" style="background:var(--bg)"><h3>'+esc(p.name)+'</h3><div class="pp">'+esc(p.price)+'</div><ul>'+String(p.perks||'').split('\n').filter(Boolean).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'})+'</div></div></section>'+foot(d)}}));
+
+/* 12 Links */
+T.push(mk({id:'links',name:'Links',cat:'Link in bio',desc:'One simple page with all your links, for social profiles.',
+ def:{name:'Yara Mansour',tagline:'Baker · Cake designer · Cairo',accent:'#ec4899',mode:'dark',font:'friendly',photo:'',bio:'Custom cakes and weekend workshops.',
+  links:[{label:'Order a cake',url:'https://wa.me/'},{label:'See my latest cakes',url:'https://instagram.com/'},{label:'Weekend workshop',url:'https://example.com'},{label:'Contact me',url:'mailto:hello@example.com'}]},
+ groups:[{g:'Profile',open:true,f:[{k:'photo',l:'Profile photo',t:'img'},{k:'bio',l:'Short bio',t:'area'}]}],
+ lists:[{k:'links',l:'Buttons',n:'Button',f:[{k:'label',l:'Label',t:'text'},{k:'url',l:'Link',t:'url'}]}],
+ css:'body{background:radial-gradient(80% 50% at 50% 0%,color-mix(in srgb,var(--a) 35%,var(--bg)),var(--bg))}.lk{max-width:480px;margin:0 auto;padding:50px 20px;text-align:center;min-height:100vh}.lk .av{width:112px;height:112px;border-radius:50%;overflow:hidden;margin:0 auto 14px;border:4px solid var(--a)}.lk h1{font-size:28px}.lk .b{display:block;margin:14px 0;padding:16px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;text-decoration:none;transition:transform .2s,background .2s}.lk .b:hover{transform:translateY(-2px);background:var(--a);color:var(--on)}.lk .ftc{justify-content:center;margin-top:30px;color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}',
+ html:function(d){var c=[];if(d.phone)c.push('<a href="tel:'+esc(d.phone.replace(/\s/g,''))+'">'+esc(d.phone)+'</a>');if(d.address)c.push('<span>'+esc(d.address)+'</span>');
+  return '<div class="lk" id="top"><div class="av">'+im(d.photo,'lk','','cov')+'</div><h1>'+esc(d.name)+'</h1><p class="mut" style="margin:4px 0">'+esc(d.tagline)+'</p><p class="mut" style="font-size:14px;margin-bottom:22px">'+nl(d.bio)+'</p>'+items(d.links,function(l){return '<a class="b" href="'+(safeUrl(l.url)||'#')+'" target="_blank" rel="noopener">'+esc(l.label)+'</a>'})+'<div class="ftc">'+c.join('')+'</div>'+(d.credit?'<div class="cr" style="margin-top:20px;font-size:12px;opacity:.6">Made with Overbuild</div>':'')+'</div>'}}));
+
+/* ============ 50 more templates: 10 layout families x 5 niches ============ */
+var SH='.qg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.qc{padding:24px;border-radius:var(--r,16px);background:var(--card);border:1px solid var(--line)}.qc p{font-size:17px;margin-bottom:10px}.qc small{color:var(--mut)}.band{background:var(--a);color:var(--on);text-align:center}.band h2{margin-bottom:10px;font-size:clamp(26px,4vw,38px)}.band p{opacity:.92;margin-bottom:18px}.band .btn{background:var(--on);color:var(--a);border-color:var(--on)}.pic{overflow:hidden}';
+function QS(d){return (d.quotes&&d.quotes.length)?'<section id="reviews"><div class="wrap"><h2 class="sec-t">'+esc(d.quotesLabel||'What people say')+'</h2><div class="qg" style="margin-top:22px">'+items(d.quotes,function(q){return '<div class="qc"><p>&ldquo;'+esc(q.quote)+'&rdquo;</p><small>'+esc(q.who)+'</small></div>'})+'</div></div></section>':''}
+function BAND(d){return '<section class="band" id="cta"><div class="wrap"><h2>'+esc(d.bandTitle)+'</h2><p>'+esc(d.bandText)+'</p><a class="btn" href="'+waLink(d,d.cta)+'">'+esc(d.cta)+'</a></div></section>'}
+function PH(d,k){return d.name+k}
+var FAM={};
+FAM.f1={meta:'Short detail',meta2:'Note',css:'.h{padding:64px 0}.h .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center}.h h1{font-size:clamp(32px,5vw,54px);margin-bottom:16px}.h p{color:var(--mut);font-size:18px;margin-bottom:22px}.h .pic{border-radius:24px;aspect-ratio:5/4}.n{width:38px;height:38px;border-radius:12px;background:var(--a);color:var(--on);display:grid;place-items:center;font-weight:700;margin-bottom:14px}.stp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}.stp div{border-top:3px solid var(--a);padding-top:14px}.stp b{display:block;font-family:var(--fh);font-size:19px;margin-bottom:6px}.ab{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:center}.ab .pic{aspect-ratio:1;border-radius:24px}@media(max-width:800px){.h .wrap,.ab{grid-template-columns:1fr}}',
+ html:function(d){return nav(d,[['items',d.itemsLabel],['steps',d.items2Label],['about','About'],['contact','Contact']])+
+ '<section class="h" id="top"><div class="wrap"><div><h1>'+esc(d.heroTitle)+'</h1><p>'+nl(d.heroText)+'</p><a class="btn" href="'+waLink(d,d.cta)+'">'+esc(d.cta)+'</a><a class="btn o" href="#items">'+esc(d.itemsLabel)+'</a></div><div class="pic">'+im(d.heroImg,PH(d,'h'),'','cov')+'</div></div></section>'+
+ '<section id="items"><div class="wrap"><h2 class="sec-t">'+esc(d.itemsLabel)+'</h2><div class="g3" style="margin-top:24px">'+items(d.items,function(x,i){return '<div class="card"><div class="n">'+(i+1)+'</div><h3 style="margin-bottom:8px">'+esc(x.title)+'</h3><p class="mut">'+esc(x.text)+'</p>'+(x.meta?'<p style="margin-top:10px;font-weight:600;color:var(--a)">'+esc(x.meta)+'</p>':'')+'</div>'})+'</div></div></section>'+
+ '<section id="steps" style="background:var(--card)"><div class="wrap"><h2 class="sec-t">'+esc(d.items2Label)+'</h2><div class="stp" style="margin-top:24px">'+items(d.items2,function(x){return '<div><b>'+esc(x.title)+'</b><span class="mut">'+esc(x.text)+'</span></div>'})+'</div></div></section>'+
+ '<section id="about"><div class="wrap ab"><div class="pic">'+im(d.aboutImg,PH(d,'a'),'','cov')+'</div><div><h2 class="sec-t">About us</h2><p class="mut" style="font-size:18px">'+nl(d.about)+'</p></div></div></section>'+QS(d)+BAND(d)+foot(d)}};
+
+FAM.f2={meta:'Tag',meta2:'Answer',css:'.h{padding:88px 0 56px;text-align:center;background:radial-gradient(60% 70% at 50% 0%,color-mix(in srgb,var(--a) 30%,transparent),transparent)}.h h1{font-size:clamp(36px,7vw,72px);max-width:880px;margin:0 auto 18px;letter-spacing:-.02em}.h p{max-width:640px;margin:0 auto 26px;color:var(--mut);font-size:19px}.pill{display:inline-block;padding:5px 14px;border-radius:99px;border:1px solid var(--line);color:var(--a);font-size:13px;font-weight:600;margin-bottom:20px;background:var(--card)}.shot{max-width:900px;margin:44px auto 0;border-radius:20px;border:1px solid var(--line);aspect-ratio:16/9;box-shadow:0 30px 80px rgba(0,0,0,.25)}.ft2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:26px}.ft2 .card{transition:transform .2s}.ft2 .card:hover{transform:translateY(-4px)}.tg{display:inline-block;font-size:12px;font-weight:700;color:var(--a);background:color-mix(in srgb,var(--a) 14%,transparent);padding:3px 10px;border-radius:99px;margin-bottom:12px}details{border-bottom:1px solid var(--line);padding:16px 0}summary{cursor:pointer;font-weight:600;font-size:18px;list-style:none}summary::after{content:"+";float:right;color:var(--a)}details[open] summary::after{content:"-"}details p{margin-top:8px;color:var(--mut)}',
+ html:function(d){return nav(d,[['items',d.itemsLabel],['faq',d.items2Label],['contact','Contact']])+
+ '<section class="h" id="top"><div class="wrap"><span class="pill">'+esc(d.tagline)+'</span><h1>'+esc(d.heroTitle)+'</h1><p>'+nl(d.heroText)+'</p><a class="btn" href="'+waLink(d,d.cta)+'">'+esc(d.cta)+'</a><a class="btn o" href="#items">'+esc(d.itemsLabel)+'</a><div class="shot pic">'+im(d.heroImg,PH(d,'h'),'','cov')+'</div></div></section>'+
+ '<section id="items"><div class="wrap"><h2 class="sec-t" style="text-align:center">'+esc(d.itemsLabel)+'</h2><p class="sec-s" style="margin:0 auto;text-align:center">'+nl(d.about)+'</p><div class="ft2">'+items(d.items,function(x){return '<div class="card">'+(x.meta?'<span class="tg">'+esc(x.meta)+'</span>':'')+'<h3 style="margin-bottom:8px">'+esc(x.title)+'</h3><p class="mut">'+esc(x.text)+'</p></div>'})+'</div></div></section>'+QS(d)+
+ '<section id="faq"><div class="wrap" style="max-width:760px"><h2 class="sec-t">'+esc(d.items2Label)+'</h2>'+items(d.items2,function(x){return '<details><summary>'+esc(x.title)+'</summary><p>'+esc(x.text)+'</p></details>'})+'</div></section>'+BAND(d)+foot(d)}};
+
+FAM.f3={img:true,meta:'Category',meta2:'Price',css:'.h{min-height:78vh;display:grid;align-items:end;color:#fff;background-size:cover;background-position:center;position:relative}.h::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.1))}.h .wrap{position:relative;padding-bottom:56px}.h h1{font-size:clamp(38px,7vw,78px);max-width:800px;margin-bottom:12px}.h p{max-width:560px;opacity:.9;margin-bottom:20px;font-size:18px}.mas{columns:3 260px;column-gap:16px;margin-top:24px}.mas figure{break-inside:avoid;margin-bottom:16px;border-radius:var(--r,14px);overflow:hidden;position:relative;background:var(--card)}.mas figure:nth-child(3n+1) img{aspect-ratio:4/5}.mas figure:nth-child(3n+2) img{aspect-ratio:1}.mas figure:nth-child(3n) img{aspect-ratio:3/4}.mas img{width:100%;object-fit:cover}.mas figcaption{padding:10px 14px;font-size:14px}.mas figcaption span{color:var(--mut);display:block;font-size:12px}.pk{border-top:1px solid var(--line)}.pk div{display:grid;grid-template-columns:1fr auto;gap:4px 20px;padding:18px 0;border-bottom:1px solid var(--line)}.pk b{font-family:var(--fh);font-size:20px}.pk em{font-style:normal;color:var(--a);font-weight:700;font-size:20px}.pk span{color:var(--mut);grid-column:1/-1}',
+ html:function(d){return nav(d,[['work',d.itemsLabel],['pk',d.items2Label],['about','About'],['contact','Contact']])+
+ '<div class="h" id="top" style="background-image:'+bgimg(d.heroImg,PH(d,'h'))+'"><div class="wrap"><h1>'+esc(d.heroTitle)+'</h1><p>'+nl(d.heroText)+'</p><a class="btn" href="'+waLink(d,d.cta)+'">'+esc(d.cta)+'</a></div></div>'+
+ '<section id="work"><div class="wrap"><h2 class="sec-t">'+esc(d.itemsLabel)+'</h2><div class="mas">'+items(d.items,function(x,i){return '<figure>'+im(x.img,PH(d,'g'+i+x.title),x.title)+'<figcaption><b>'+esc(x.title)+'</b><span>'+esc(x.meta)+(x.text?' &middot; '+esc(x.text):'')+'</span></figcaption></figure>'})+'</div></div></section>'+
+ '<section id="about" style="background:var(--card)"><div class="wrap" style="max-width:760px;text-align:center"><h2 class="sec-t">About</h2><p class="mut" style="font-size:19px">'+nl(d.about)+'</p></div></section>'+
+ '<section id="pk"><div class="wrap" style="max-width:780px"><h2 class="sec-t">'+esc(d.items2Label)+'</h2><div class="pk" style="margin-top:20px">'+items(d.items2,function(x){return '<div><b>'+esc(x.title)+'</b><em>'+esc(x.meta)+'</em><span>'+esc(x.text)+'</span></div>'})+'</div></div></section>'+QS(d)+BAND(d)+foot(d)}};
+
+FAM.f4={meta:'Price',meta2:'Price',css:'.pl{display:grid;grid-template-columns:minmax(280px,42%) 1fr;min-height:100vh}.pl .side{position:sticky;top:0;height:100vh;color:#fff;background-size:cover;background-position:center;display:flex;align-items:flex-end}.pl .side::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,.05))}.pl .side div{position:relative;padding:34px}.pl .side h1{font-size:clamp(34px,4vw,52px);margin-bottom:8px}.pl .side p{opacity:.9}.pl main{padding:56px 6% 20px}.pl h2{font-size:26px;margin:34px 0 10px;color:var(--a)}.pl h2:first-of-type{margin-top:26px}.li{padding:12px 0}.li div{display:flex;align-items:baseline;gap:10px;font-family:var(--fh);font-size:19px}.li div i{flex:1;border-bottom:2px dotted var(--line);transform:translateY(-4px)}.li b{color:var(--a)}.li p{color:var(--mut);font-size:14px}.hi{font-size:18px;color:var(--mut);margin-bottom:8px}@media(max-width:800px){.pl{grid-template-columns:1fr}.pl .side{position:relative;height:56vh}}',
+ html:function(d){var row=function(x){return '<div class="li"><div><span>'+esc(x.title)+'</span><i></i><b>'+esc(x.meta)+'</b></div><p>'+esc(x.text)+'</p></div>'};
+ return '<div class="pl" id="top"><div class="side" style="background-image:'+bgimg(d.heroImg,PH(d,'h'))+'"><div><h1>'+esc(d.name)+'</h1><p>'+esc(d.tagline)+'</p></div></div><main><p class="hi">'+nl(d.heroText)+'</p><a class="btn" href="'+waLink(d,d.cta)+'">'+esc(d.cta)+'</a>'+
+ '<h2 id="items">'+esc(d.itemsLabel)+'</h2>'+items(d.items,row)+'<h2>'+esc(d.items2Label)+'</h2>'+items(d.items2,row)+'<h2 id="about">About</h2><p class="mut" style="font-size:17px">'+nl(d.about)+'</p>'+
+ (d.quotes&&d.quotes[0]?'<h2>Kind words</h2>'+items(d.quotes,function(q){return '<p style="margin-bottom:10px">&ldquo;'+esc(q.quote)+'&rdquo; <small class="mut">'+esc(q.who)+'</small></p>'}):'')+'</main></div>'+foot(d)}};
+
+FAM.f5={meta:'When',meta2:'Level',css:'.pf{display:grid;grid-template-columns:320px 1fr;gap:0;max-width:1100px;margin:0 auto;padding:40px 22px}.pf aside{position:sticky;top:20px;align-self:start;padding:28px;border-radius:24px;background:var(--card);border:1px solid var(--line);text-align:center}.pf .av{width:150px;height:150px;border-radius:50%;overflow:hidden;margin:0 auto 16px;border:4px solid var(--a)}.pf aside h1{font-size:26px}.pf aside p{color:var(--mut);margin:6px 0 16px}.pf main{padding:8px 0 0 48px}.pf h2{font-size:28px;margin:6px 0 14px}.pf section{padding:26px 0}.tl{border-left:2px solid var(--line);padding-left:22px}.tl div{position:relative;padding-bottom:22px}.tl div::before{content:"";position:absolute;left:-29px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--a)}.tl small{color:var(--a);font-weight:700}.tl b{display:block;font-family:var(--fh);font-size:19px}.chips{display:flex;flex-wrap:wrap;gap:10px}.chips span{padding:8px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600}.chips small{color:var(--mut);font-weight:400}@media(max-width:820px){.pf{grid-template-columns:1fr}.pf aside{position:relative}.pf main{padding:20px 0 0}}',
+ html:function(d){return '<div class="pf" id="top"><aside><div class="av">'+im(d.heroImg,PH(d,'h'),'','cov')+'</div><h1>'+esc(d.name)+'</h1><p>'+esc(d.tagline)+'</p><a class="btn" href="'+waLink(d,d.cta)+'">'+esc(d.cta)+'</a></aside><main><section style="padding-top:0"><h2>Hello</h2><p class="mut" style="font-size:19px">'+nl(d.heroText)+'</p></section>'+
+ '<section><h2>About</h2><p class="mut" style="font-size:17px">'+nl(d.about)+'</p></section><section><h2>'+esc(d.itemsLabel)+'</h2><div class="tl">'+items(d.items,function(x){return '<div><small>'+esc(x.meta)+'</small><b>'+esc(x.title)+'</b><span class="mut">'+esc(x.text)+'</span></div>'})+'</div></section>'+
+ '<section><h2>'+esc(d.items2Label)+'</h2><div class="chips">'+items(d.items2,function(x){return '<span>'+esc(x.title)+(x.text?' <small>'+esc(x.text)+'</small>':'')+'</span>'})+'</div></section>'+QS(d)+'</main></div>'+foot(d)}};
+
+FAM.f6={meta:'Price',meta2:'Detail',css:'.h{padding:76px 0 30px;text-align:center}.h h1{font-size:clamp(34px,6vw,60px);max-width:780px;margin:0 auto 14px}.h p{max-width:600px;margin:0 auto 22px;color:var(--mut);font-size:18px}.pr{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;align-items:stretch;margin-top:30px}.pc{padding:30px;border-radius:22px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column}.pc.hot{border:2px solid var(--a);transform:translateY(-8px);box-shadow:0 20px 50px color-mix(in srgb,var(--a) 25%,transparent)}.pc h3{font-size:20px}.pc .p{font-family:var(--fh);font-size:40px;margin:10px 0 14px;color:var(--a)}.pc ul{list-style:none;margin-bottom:20px;flex:1}.pc li{padding:7px 0;border-bottom:1px solid var(--line);color:var(--mut)}.pc li::before{content:"\\2713  ";color:var(--a);font-weight:700}.tag{align-self:flex-start;font-size:12px;font-weight:700;background:var(--a);color:var(--on);padding:3px 12px;border-radius:99px;margin-bottom:10px}@media(max-width:700px){.pc.hot{transform:none}}',
+ html:function(d){return nav(d,[['plans',d.itemsLabel],['why',d.items2Label],['contact','Contact']])+
+ '<section class="h" id="top"><div class="wrap"><h1>'+esc(d.heroTitle)+'</h1><p>'+nl(d.heroText)+'</p><a class="btn" href="#plans">'+esc(d.cta)+'</a></div></section>'+
+ '<section id="plans" style="padding-top:20px"><div class="wrap"><div class="pr">'+items(d.items,function(x,i){return '<div class="pc'+(i===1?' hot':'')+'">'+(i===1?'<span class="tag">Most popular</span>':'')+'<h3>'+esc(x.title)+'</h3><div class="p">'+esc(x.meta)+'</div><ul>'+String(x.text).split(',').map(function(s){return s.trim()?'<li>'+esc(s.trim())+'</li>':''}).join('')+'</ul><a class="btn'+(i===1?'':' o')+'" style="text-align:center" href="'+waLink(d,x.title)+'">Choose '+esc(x.title)+'</a></div>'})+'</div></div></section>'+
+ '<section id="why" style="background:var(--card)"><div class="wrap"><h2 class="sec-t">'+esc(d.items2Label)+'</h2><div class="g3" style="margin-top:22px">'+items(d.items2,function(x){return '<div class="card" style="background:var(--bg)"><h3 style="margin-bottom:8px">'+esc(x.title)+'</h3><p class="mut">'+esc(x.text)+'</p></div>'})+'</div></div></section>'+QS(d)+BAND(d)+foot(d)}};
+
+FAM.f7={img:true,meta:'Tag',meta2:'Note',css:'.h{padding:70px 0 20px;text-align:center}.h h1{font-size:clamp(36px,7vw,76px);max-width:860px;margin:0 auto 14px;letter-spacing:-.02em}.h p{max-width:600px;margin:0 auto 24px;color:var(--mut);font-size:19px}.hero-i{max-width:960px;margin:36px auto 0;border-radius:28px;aspect-ratio:16/8;box-shadow:0 40px 90px rgba(0,0,0,.28)}.row{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:28px 0}.row:nth-child(even) .rt{order:2}.row .pic{border-radius:24px;aspect-ratio:4/3}.row h3{font-size:clamp(24px,3vw,32px);margin-bottom:10px}.row .mut{font-size:17px}.tg{color:var(--a);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}@media(max-width:760px){.row{grid-template-columns:1fr;gap:18px}.row:nth-child(even) .rt{order:0}}',
+ html:function(d){return nav(d,[['feat',d.itemsLabel],['more',d.items2Label],['contact','Contact']])+
+ '<section class="h" id="top"><div class="wrap"><h1>'+esc(d.heroTitle)+'</h1><p>'+nl(d.heroText)+'</p><a class="btn" href="'+waLink(d,d.cta)+'">'+esc(d.cta)+'</a><div class="hero-i pic">'+im(d.heroImg,PH(d,'h'),'','cov')+'</div></div></section>'+
+ '<section id="feat"><div class="wrap">'+items(d.items,function(x,i){return '<div class="row"><div class="rt"><div class="tg">'+esc(x.meta)+'</div><h3>'+esc(x.title)+'</h3><p class="mut">'+esc(x.text)+'</p></div><div class="pic">'+im(x.img,PH(d,'f'+i+x.title),x.title,'cov')+'</div></div>'})+'</div></section>'+
+ '<section id="more" style="background:var(--card)"><div class="wrap"><h2 class="sec-t">'+esc(d.items2Label)+'</h2><div class="g3" style="margin-top:20px">'+items(d.items2,function(x){return '<div class="card" style="background:var(--bg)"><h3 style="margin-bottom:6px">'+esc(x.title)+'</h3><p class="mut">'+esc(x.text)+'</p></div>'})+'</div></div></section>'+QS(d)+BAND(d)+foot(d)}};
+
+FAM.f8={meta:'Time',meta2:'Role',css:'.h{min-height:86vh;display:grid;place-items:center;text-align:center;color:#fff;padding:60px 20px;background:radial-gradient(70% 60% at 20% 10%,color-mix(in srgb,var(--a) 70%,#000),transparent),linear-gradient(160deg,#16102b,color-mix(in srgb,var(--a) 40%,#0a0614))}.h .dt{display:inline-block;padding:8px 20px;border-radius:99px;border:1px solid rgba(255,255,255,.4);font-weight:600;margin-bottom:22px;letter-spacing:.04em}.h h1{font-size:clamp(40px,8vw,92px);margin-bottom:12px}.h p{font-size:20px;opacity:.9;margin-bottom:6px}.h .btn{margin-top:20px;background:#fff;color:#111;border-color:#fff}.sc div{display:grid;grid-template-columns:110px 1fr;gap:6px 22px;padding:18px 0;border-bottom:1px solid var(--line)}.sc em{font-style:normal;color:var(--a);font-weight:700;font-family:var(--fh);font-size:19px}.sc b{font-family:var(--fh);font-size:19px}.sc span{color:var(--mut);grid-column:2}.pp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:22px}.pp .card{text-align:center}.pp .ci{width:64px;height:64px;border-radius:50%;background:var(--a);color:var(--on);display:grid;place-items:center;font-size:26px;font-weight:800;font-family:var(--fh);margin:0 auto 12px}@media(max-width:560px){.sc div{grid-template-columns:1fr}.sc span{grid-column:1}}',
+ html:function(d){return nav(d,[['sc',d.itemsLabel],['pp',d.items2Label],['about','Details'],['contact','Contact']])+
+ '<div class="h" id="top"><div><span class="dt">'+esc(d.eventDate)+'</span><h1>'+esc(d.heroTitle)+'</h1><p>'+esc(d.tagline)+'</p><p>'+esc(d.address)+'</p><a class="btn" href="'+waLink(d,d.cta)+'">'+esc(d.cta)+'</a></div></div>'+
+ '<section id="about"><div class="wrap" style="max-width:760px;text-align:center"><p class="mut" style="font-size:20px">'+nl(d.heroText)+'</p></div></section>'+
+ '<section id="sc" style="background:var(--card)"><div class="wrap" style="max-width:820px"><h2 class="sec-t">'+esc(d.itemsLabel)+'</h2><div class="sc">'+items(d.items,function(x){return '<div><em>'+esc(x.meta)+'</em><b>'+esc(x.title)+'</b><span>'+esc(x.text)+'</span></div>'})+'</div></div></section>'+
+ '<section id="pp"><div class="wrap"><h2 class="sec-t" style="text-align:center">'+esc(d.items2Label)+'</h2><div class="pp">'+items(d.items2,function(x){return '<div class="card"><div class="ci">'+esc(String(x.title).charAt(0))+'</div><h3>'+esc(x.title)+'</h3><p class="mut">'+esc(x.meta)+'</p><p class="mut" style="font-size:14px;margin-top:6px">'+esc(x.text)+'</p></div>'})+'</div></div></section>'+QS(d)+BAND(d)+foot(d)}};
+
+FAM.f9={img:true,meta:'Price',meta2:'Note',css:'.h{padding:64px 0 36px;background:linear-gradient(180deg,color-mix(in srgb,var(--a) 14%,var(--bg)),var(--bg))}.h h1{font-size:clamp(34px,6vw,60px);max-width:760px;margin-bottom:12px}.h p{color:var(--mut);font-size:18px;max-width:600px;margin-bottom:22px}.srch{display:flex;gap:10px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:18px;max-width:640px;box-shadow:0 10px 30px rgba(0,0,0,.1)}.srch span{flex:1;min-width:140px;padding:10px 14px;color:var(--mut)}.srch .btn{margin:0}.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px;margin-top:24px}.lc{border-radius:var(--r,18px);overflow:hidden;border:1px solid var(--line);background:var(--card)}.lc .ph{position:relative;aspect-ratio:4/3}.lc .pr{position:absolute;left:12px;bottom:12px;background:var(--a);color:var(--on);font-weight:700;padding:5px 14px;border-radius:99px}.lc .in{padding:16px 18px}.lc h3{font-size:19px;margin-bottom:4px}',
+ html:function(d){return nav(d,[['list',d.itemsLabel],['why',d.items2Label],['contact','Contact']])+
+ '<section class="h" id="top"><div class="wrap"><h1>'+esc(d.heroTitle)+'</h1><p>'+nl(d.heroText)+'</p><div class="srch"><span>'+esc(d.address)+'</span><a class="btn" href="'+waLink(d,d.cta)+'">'+esc(d.cta)+'</a></div></div></section>'+
+ '<section id="list" style="padding-top:20px"><div class="wrap"><h2 class="sec-t">'+esc(d.itemsLabel)+'</h2><div class="lg">'+items(d.items,function(x,i){return '<div class="lc"><div class="ph">'+im(x.img,PH(d,'l'+i+x.title),x.title,'cov')+'<span class="pr">'+esc(x.meta)+'</span></div><div class="in"><h3>'+esc(x.title)+'</h3><p class="mut">'+esc(x.text)+'</p></div></div>'})+'</div></div></section>'+
+ '<section id="why" style="background:var(--card)"><div class="wrap"><h2 class="sec-t">'+esc(d.items2Label)+'</h2><div class="g3" style="margin-top:22px">'+items(d.items2,function(x){return '<div><h3 style="margin-bottom:6px;color:var(--a)">'+esc(x.title)+'</h3><p class="mut">'+esc(x.text)+'</p></div>'})+'</div></div></section>'+QS(d)+BAND(d)+foot(d)}};
+
+FAM.f10={meta:'Number',meta2:'Label',css:'body{font-family:var(--fb),Georgia,serif}.h{padding:70px 0 30px}.h h1{font-size:clamp(38px,7vw,78px);max-width:900px;margin-bottom:16px;letter-spacing:-.01em}.h p{max-width:620px;font-size:20px;color:var(--mut);margin-bottom:24px}.ban{margin-top:30px;border-radius:28px;height:clamp(200px,38vw,420px)}.ab2{max-width:760px;font-size:21px;line-height:1.7}.wd div{display:grid;grid-template-columns:70px 1fr;gap:6px 20px;padding:22px 0;border-top:1px solid var(--line)}.wd em{font-style:normal;font-family:var(--fh);font-size:34px;color:var(--a)}.wd b{font-family:var(--fh);font-size:22px;display:block}.wd span{color:var(--mut)}.nm{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:20px;text-align:center}.nm b{display:block;font-family:var(--fh);font-size:clamp(34px,5vw,54px)}.nm span{opacity:.9}',
+ html:function(d){return nav(d,[['do',d.itemsLabel],['num',d.items2Label],['about','Our story'],['contact','Contact']])+
+ '<section class="h" id="top"><div class="wrap"><h1>'+esc(d.heroTitle)+'</h1><p>'+nl(d.heroText)+'</p><a class="btn" href="'+waLink(d,d.cta)+'">'+esc(d.cta)+'</a><div class="ban pic">'+im(d.heroImg,PH(d,'h'),'','cov')+'</div></div></section>'+
+ '<section id="about"><div class="wrap"><h2 class="sec-t">Our story</h2><p class="ab2 mut">'+nl(d.about)+'</p></div></section>'+
+ '<section id="do" style="background:var(--card)"><div class="wrap"><h2 class="sec-t">'+esc(d.itemsLabel)+'</h2><div class="wd" style="margin-top:14px">'+items(d.items,function(x,i){return '<div><em>0'+(i+1)+'</em><div style="display:block;padding:0;border:0"><b>'+esc(x.title)+'</b><span>'+esc(x.text)+'</span></div></div>'})+'</div></div></section>'+
+ '<section class="band" id="num"><div class="wrap"><div class="nm">'+items(d.items2,function(x){return '<div><b>'+esc(x.title)+'</b><span>'+esc(x.text)+'</span></div>'})+'</div></div></section>'+QS(d)+BAND(d)+foot(d)}};
+
+var NICHES=`f1|plumber|Plumber|FixIt Plumbing|#0b6bcb|light|modern|Fast, tidy, fairly priced|Leaks fixed today, not next week|Licensed plumbers for repairs, installs and emergencies. Clear prices before we start.|Call for a quote||Plumbing services|Leak repair~Taps, pipes and hidden leaks found and fixed.~From $60^Water heaters~Supply and fit, same-day swaps.~From $180^Drain cleaning~Blocked sinks, toilets and main drains.~From $90|How it works|Call or message~Tell us what is wrong and send a photo.^We come to you~Most visits happen within 24 hours.^Fixed and cleaned up~You pay after the job, no surprises.|On time and left the place spotless.~Hana, homeowner^Quoted $90 and charged $90.~Burak, landlord
+f1|dentist|Dentist|BrightSmile Dental|#14a5a5|light|friendly|Gentle care for the whole family|A dentist visit you will not dread|Check-ups, whitening and braces in a calm, modern clinic with evening appointments.|Book a visit||Treatments|Check-up and clean~A full exam with a gentle scale and polish.~30 min^Whitening~Brighter teeth in one comfortable session.~60 min^Braces and aligners~Straighter teeth for teens and adults.~Consult|Your first visit|Say hello~Short chat about your goals and worries.^Exam~Gentle check, with x-rays only if needed.^Plan~A clear plan and price, no pressure.|My kids actually ask to go.~Selin, parent^Painless and quick.~Karim, patient
+f1|lawyer|Law firm|Hale and Partners|#1f2a44|light|classic|Clear advice when it matters|Straight answers for hard decisions|Family, property and business law. We explain every step in plain language.|Request a consultation||Practice areas|Family law~Divorce, custody and agreements.~Free first call^Property~Buying, selling and tenancy disputes.~Fixed fees^Business~Contracts, company setup and disputes.~Retainer|How we work|Free first call~Tell us the situation, in confidence.^Plan and fee~You get a written plan and a price.^We act~You get regular updates until it is done.|They explained everything without jargon.~Aylin, client^Calm, prepared and responsive.~Mehmet, founder
+f1|cleaning|Cleaning service|SparkClean|#16a34a|light|friendly|Your space, fresh and tidy|Come home to a spotless place|Home and office cleaning by a vetted, friendly team. Eco-friendly products on request.|Get a free quote||Services|Home cleaning~Regular or one-off, kitchen to bathroom.~From $40^Deep clean~Ovens, windows, behind the furniture.~From $120^Office cleaning~Daily or weekly, outside working hours.~Custom|How it works|Tell us your space~Rooms, size and what matters most.^We send a team~Same people each visit when possible.^Enjoy the clean~Not happy? We come back for free.|Best cleaners we have had.~Dalia, tenant^Reliable and thorough.~Office manager
+f1|clinic|Medical clinic|Calm Care Clinic|#7c5cff|light|modern|Caring doctors, short waits|Healthcare that feels human|Family doctors, nurses and simple online booking in one friendly clinic.|Book an appointment||Services|Family medicine~Check-ups, illness and long-term care.~Same week^Vaccines and tests~Travel, flu and routine blood tests.~Walk-in^Women and child health~Gentle, private, unhurried care.~By appointment|Booking|Pick a time~Message us or call during opening hours.^Visit~Arrive 5 minutes early, we handle the rest.^Follow up~Results and advice sent the same day.|I was seen within ten minutes.~Rasha, patient^Doctors really listen.~Omar, patient
+f2|saas|SaaS product|Flowdesk|#6d5bff|dark|tech|Work, without the chaos|Run your whole team from one calm place|Tasks, docs and chat in a single workspace. Set up in minutes, free for small teams.|Start free||Features|Tasks that stay clear~Boards, lists and due dates everyone understands.~Core^One shared inbox~Turn emails and messages into tasks.~New^Simple reports~See what is done and what is stuck.~Free|Questions|Is it really free?~Yes for up to 5 people, forever.^Can I import my data?~You can bring tasks in from a spreadsheet.^Do you have a mobile app?~The website works great on any phone.|We dropped three tools for this one.~Lara, ops lead^Setup took ten minutes.~Eren, founder
+f2|app|Mobile app|Pocketly|#ff5c8a|light|modern|Money, made simple|The easiest way to track what you spend|Pocketly sorts your spending in seconds and shows where your money goes. No bank login needed.|Get the app||Why Pocketly|Quick add~Log an expense in two taps.~Fast^Clear charts~See your month at a glance.~Visual^Private~Your data stays on your phone.~Safe|FAQ|Is it free?~The core app is free to use.^Does it work offline?~Yes, everything works without internet.^Can I export my data?~Yes, as a spreadsheet file.|Finally a budget app I keep using.~Nour, student^So simple.~Tarek, designer
+f2|ai|Startup waitlist|Nimbus AI|#22d3ee|dark|tech|Be first in line|Your AI assistant for everyday work|Nimbus drafts, summarises and organises so you can focus. Join the waitlist for early access.|Join the waitlist||What it does|Drafts for you~Emails, posts and docs in your voice.~Write^Summaries~Long threads turned into three lines.~Read^Reminders~Never lose a follow-up again.~Plan|Before you join|When does it launch?~Early access opens soon, in small groups.^What will it cost?~There will be a free plan.^Is my data safe?~We never sell or share your data.|Cannot wait to try it.~Waitlist member^The demo blew me away.~Beta tester
+f2|newsletter|Newsletter|The Weekly Brief|#f97316|light|elegant|One email. Five minutes. Every Friday.|The week in business, in five minutes|A short, friendly newsletter that explains what happened and why it matters. Free to read.|Subscribe free||What you get|The big story~One story explained clearly.~Weekly^Three quick links~The best things we read.~Curated^One idea~A useful idea to try next week.~Practical|About the newsletter|How much does it cost?~Nothing. It is free.^How often?~Once a week, on Friday morning.^Can I unsubscribe?~Any time, with one click.|The only newsletter I read fully.~Reader^Smart and short.~Reader
+f2|course|Online course|LearnLoop|#10b981|light|friendly|Learn at your pace|Learn a new skill in four weeks|Short video lessons, real projects and a friendly community. Start with the free first lesson.|Start learning||What you will learn|Bite-size lessons~Ten minutes a day is enough.~Easy^Real projects~Build something you can show.~Hands-on^Feedback~Get help from a real person.~Support|Common questions|Do I need experience?~No, we start from zero.^How long do I have access?~Forever, including updates.^Is there a certificate?~Yes, when you finish the course.|I finished my first project in a week.~Student^Clear and friendly.~Student
+f3|wedding|Wedding photographer|Lena and Co Weddings|#b08968|light|elegant|Real moments, beautifully told|Wedding photography without the stiff poses|Natural, warm photos of the day as it really happens. Available worldwide.|Check my dates||Recent weddings|Garden ceremony~Istanbul~Spring^Seaside vows~Bodrum~Summer^City elopement~Izmir~Autumn|Packages|Half day~Four hours of coverage and 200 photos~$900^Full day~Eight hours and a printed album~$1600^Elopement~Two hours, perfect for small days~$500|We forgot she was even there and the photos are magic.~Maya and Ali^Every moment, captured.~Sara and Can
+f3|florist|Florist|Petal Studio|#d6336c|light|elegant|Fresh flowers, arranged with love|Flowers for every moment|Bouquets, weddings and weekly subscriptions made by hand from seasonal blooms.|Order flowers||Our arrangements|Spring bouquet~Tulips and ranunculus~Seasonal^Wedding arch~Roses and greens~Events^Table centrepiece~Low and fragrant~Events|Prices|Small bouquet~Delivered locally~$25^Large bouquet~Our full seasonal mix~$45^Weekly subscription~Fresh flowers every Monday~$35|They arrived fresh and gorgeous.~Dilara^Made our wedding.~Yasmin
+f3|tattoo|Tattoo studio|Inkroot Tattoo|#e5e5e5|dark|bold|Custom art, clean studio|Tattoos drawn just for you|Fine line, blackwork and traditional by experienced artists in a spotless studio.|Book a consult||Recent work|Fine line botanical~Forearm~Fine line^Blackwork sleeve~Arm~Blackwork^Traditional rose~Shoulder~Traditional|Pricing|Small piece~Up to the size of your palm~From $80^Half day~Up to four hours~$250^Full day~Large or detailed pieces~$450|Exactly what I imagined.~Client^Super clean and professional.~Client
+f3|interior|Interior design|Oak and Linen Interiors|#8d6e63|light|classic|Homes that feel like you|Calm, warm interiors designed around how you live|Full-service interior design for apartments and houses. From first sketch to final cushion.|Start your project||Projects|Sunny apartment~Living room~Residential^Family kitchen~Open plan~Residential^Boutique cafe~Seating and lighting~Commercial|Services|Consultation~Two-hour visit with a written plan~$150^Room design~Layout, colours and shopping list~$600^Full project~We manage everything~Custom|Our home finally feels finished.~Leyla^Great eye for detail.~Hakan
+f3|gallery|Art gallery|Studio Nine|#111111|light|elegant|Contemporary art, open to all|Contemporary art in the heart of the city|Exhibitions, workshops and a small shop for emerging artists. Free entry.|Plan your visit||Current exhibits|Light and Water~Mixed media~Exhibit^Quiet Streets~Photography~Exhibit^Forms~Sculpture~Exhibit|Visit|Free entry~Open to everyone, every day~Free^Guided tour~Thirty minutes with the curator~$8^Workshops~Weekend classes for adults~$25|A beautiful, calm space.~Visitor^Great local artists.~Visitor
+f4|cafe|Cafe|Bean Theory|#8b5e34|light|friendly|Coffee roasted with care|Good coffee, slow mornings|Single-origin coffee, fresh pastries and a corner seat for you. Open every day.|Visit us||Coffee|Espresso~Rich and sweet~$3^Flat white~Silky milk, double shot~$4^Cold brew~Steeped for 18 hours~$4.5|Bites|Croissant~Baked each morning~$3^Avocado toast~Sourdough and lemon~$7^Banana bread~Warm with butter~$3.5|A cosy place with the best flat white.~Regular^My daily stop.~Regular
+f4|bakery|Bakery|Golden Crumb|#c2410c|light|classic|Baked fresh before sunrise|Bread, pastry and cakes made by hand|A small neighbourhood bakery. Order cakes for birthdays and weddings or just drop by.|Order a cake||Breads|Sourdough loaf~Slow fermented~$6^Baguette~Crisp and golden~$3^Seeded rye~Hearty and dark~$5|Sweet treats|Custom cake~Order two days ahead~From $35^Pain au chocolat~Buttery and flaky~$3.5^Cinnamon roll~Still warm at 9am~$4|The best birthday cake we have had.~Customer^Worth the queue.~Customer
+f4|barber|Barbershop|Sharp Line Barbers|#c9a227|dark|bold|Sharp cuts, no waiting|Classic cuts and clean shaves|Walk-ins welcome and appointments on weekends. Friendly barbers who know what they are doing.|Book a chair||Haircuts|Classic cut~Scissors or clipper~$15^Skin fade~Clean and precise~$18^Kids cut~Under 12~$10|Beard and extras|Beard trim~Shaped and tidy~$8^Hot towel shave~The full treatment~$14^Cut and beard~The popular combo~$22|Best fade in the city.~Client^Always on time.~Client
+f4|salon|Beauty salon|Velvet Salon|#be4b7b|light|elegant|Hair, nails and glow|Feel your best, leave glowing|Hair, nails and skincare in a relaxed salon. Book online or just message us.|Book now||Hair|Cut and style~Wash, cut and blow dry~$30^Colour~Full colour or highlights~From $60^Keratin treatment~Smooth for months~$90|Nails and beauty|Manicure~Classic or gel~$18^Pedicure~Relaxing and polished~$22^Brows and lashes~Shaped and tinted~$15|Love my hair every time.~Client^Relaxing and friendly.~Client
+f4|spa|Spa|Still Water Spa|#4d908e|light|elegant|Slow down and breathe|A quiet place to reset|Massages, facials and a calm relaxation room. Gift cards available.|Book a treatment||Massage|Swedish massage~Gentle and relaxing~$55^Deep tissue~For tight muscles~$65^Hot stone~Warm and soothing~$75|Face and body|Classic facial~Cleanse and glow~$45^Body scrub~Smooth and fresh~$40^Couples package~Massage and tea for two~$120|Pure peace for one hour.~Guest^Beautiful and quiet.~Guest
+f5|designer|Freelance designer|Sara Ali|#7c3aed|light|modern|Brand and web designer|Hi, I design brands that feel like you|I am a freelance designer helping small businesses look professional online. Open to new projects.|Work with me|I have worked with cafes, startups and creators for over six years. I like clear ideas and honest feedback.|Experience|Senior designer~Led brand projects for 20+ small businesses.~2021 to now^Designer at Studio Nova~Websites, logos and social media.~2018 to 2021^Design intern~Learned the craft from great mentors.~2017|Skills|Branding~Expert^Figma~Expert^Webflow~Advanced^Illustration~Good|Easy to work with and very fast.~Client^Our brand finally looks right.~Client
+f5|doctor|Doctor|Dr. Omar Nabil|#0ea5e9|light|modern|Family doctor|Caring for your family, in your language|General practitioner with twelve years of experience. Appointments by phone or message.|Book an appointment|I believe in listening first. My clinic offers check-ups, long-term care and clear advice you can follow.|Background|Family Doctor, Nabil Clinic~Own clinic with a friendly team.~2018 to now^Hospital Resident~Internal medicine and emergency.~2013 to 2018^Medical Degree~Graduated with honours.~2013|Focus areas|Check-ups~Daily^Diabetes care~Long term^Child health~Weekly^Vaccines~Walk-in|He took time to explain everything.~Patient^Very kind and professional.~Patient
+f5|coach|Life coach|Coach Mina|#f59e0b|light|friendly|Life and career coach|Helping you take the next step with confidence|One-to-one coaching for career changes, confidence and goals. First call is free.|Book a free call|I have coached over 200 people through career changes and big decisions. Sessions are warm, practical and judgement free.|My path|Independent Coach~One-to-one and small groups.~2019 to now^HR Manager~Ten years helping people grow at work.~2009 to 2019^Certified Coach~Accredited training.~2019|What we work on|Career change~Popular^Confidence~Popular^Habits~Weekly^Goal setting~Quarterly|Mina helped me finally decide.~Client^Warm and practical.~Client
+f5|tutor|Private tutor|Yusuf Tutoring|#2563eb|light|friendly|Maths and science tutor|Making maths make sense|Private lessons for school and university students, online or in person. Patient and clear.|Book a lesson|I have tutored for eight years and love the moment something finally clicks. Lessons are tailored to each student.|Experience|Private Tutor~Maths, physics and chemistry.~2018 to now^Teaching Assistant~University of Istanbul.~2016 to 2018^BSc Mathematics~First class degree.~2016|Subjects|Maths~All levels^Physics~High school^Chemistry~High school^Exam prep~Yes|My grades went from C to A.~Student^Patient and clear.~Parent
+f5|dj|DJ or musician|DJ Kora|#ec4899|dark|bold|DJ and producer|House, afro and disco for dance floors|Available for weddings, clubs and private parties. Full sound and lights if you need them.|Book DJ Kora|Eight years behind the decks, from small bars to big festivals. I read the room and keep the floor full.|Highlights|Sunset Fest~Main stage opening set.~2026^Club residency~Every Friday night.~2024 to now^First release~Debut EP, 50k streams.~2023|Genres|House~Favourite^Afro~Favourite^Disco~Always^Open format~Weddings|Packed dance floor all night.~Client^Best DJ we have had.~Client
+f6|yoga|Yoga studio|Lotus Yoga|#9b5de5|light|friendly|Move, breathe, relax|Find your calm, one class at a time|Daily classes for all levels in a bright, friendly studio. Your first class is free.|Book a free class||Membership|Drop in~Single class, any time, mat included~$12^Monthly~Unlimited classes, free mat hire, one guest pass~$60^Class pack~Ten classes, valid for three months~$90|Why Lotus|Friendly teachers~Small classes, personal attention.^All levels~Gentle to strong, choose your pace.^Bright space~Clean, calm and easy to reach.|The most welcoming studio I have joined.~Member^Perfect after work.~Member
+f6|cowork|Coworking space|Hive Desk|#f59e0b|light|modern|Work somewhere better|A friendly place to get your best work done|Fast wifi, good coffee and a community of makers. Day passes and monthly desks.|Book a tour||Plans|Day pass~Wifi, coffee, meeting room hour~$10^Hot desk~Any desk, 24/7 access, lockers, printing~$80^Private office~Your own space for 2 to 4 people, bills included~$300|What you get|Fast internet~Fiber with backup.^Meeting rooms~Book by the hour.^Community~Friendly events every month.|Best decision for my business.~Member^Great vibe.~Member
+f6|language|Language school|Lingo School|#ef4444|light|friendly|Speak with confidence|Learn English, Spanish or Arabic, your way|Small classes with friendly teachers, in person or online. Free level test.|Take the free test||Courses|Starter~Weekly class, learn the basics, small group~$40^Standard~Two classes a week, speaking practice, homework help~$80^Intensive~Daily classes, exam prep, private sessions~$150|How we teach|Small groups~Maximum eight students.^Real speaking~Talk from the first lesson.^Flexible~Evening and weekend classes.|I finally dare to speak.~Student^Fun and effective.~Student
+f6|music|Music lessons|Tune Academy|#0ea5e9|light|modern|Music for every age|Learn guitar, piano or voice|Private and group lessons for kids and adults. Instruments provided. First lesson free.|Book a free lesson||Lesson plans|Single lesson~One 45 minute lesson, any instrument~$20^Monthly~Four lessons, practice room access, recital invite~$70^Group course~Eight weeks, small group, all materials~$120|Why Tune|Great teachers~Working musicians who love teaching.^Any level~From first note to stage.^Recitals~Perform twice a year.|My daughter loves her lessons.~Parent^Great teacher.~Student
+f6|boxing|Boxing gym|Iron Fist Gym|#dc2626|dark|bold|Train hard, together|Boxing and fitness for everyone|Beginner friendly classes, pad work and strength training with experienced coaches.|Try a free class||Memberships|Day pass~One session, gloves provided~$8^Monthly~Unlimited classes and open gym~$45^Annual~Twelve months, two guest passes~$420|Why train here|Real coaches~Ex-fighters who care.^All levels~Nobody is left behind.^Great community~We train like a team.|I never thought I would love it.~Member^Best gym in town.~Member
+f7|gadget|Product launch|Aura Lamp|#f59e0b|dark|modern|A lamp that follows your day|Light that matches your mood|Aura is a smart lamp with warm sunrise light, soft reading mode and a calming night glow.|Pre-order now||Features|Sunrise wake up~Gentle light that wakes you naturally~Feature^Reading mode~Warm and glare free~Feature^Night glow~A soft light that helps you sleep~Feature|More details|Touch control~Tap to change brightness.^Rechargeable~Twelve hours per charge.^Compact~Fits any bedside table.|Beautiful and genuinely useful.~Customer^Sleep is better already.~Customer
+f7|podcast|Podcast|Late Night Founders|#6366f1|dark|bold|Real stories from real founders|The podcast for people building things|Honest conversations with founders about what really works. New episode every Tuesday.|Listen now||Latest episodes|Starting with nothing~Three founders on day one.~Episode 24^How we got our first 100 customers~A practical playbook.~Episode 23^When to quit~And when to keep going.~Episode 22|Where to listen|Apple Podcasts~Search for Late Night Founders.^Spotify~Follow to never miss an episode.^YouTube~Watch full video episodes.|Honest and useful.~Listener^My favourite podcast.~Listener
+f7|book|Book author|The Quiet Harbor|#0f766e|light|elegant|A novel by Lina Hart|A story about leaving, coming home and everything between|A warm, gripping novel about a woman who returns to the village she left behind.|Buy the book||Inside the book|A place you can almost smell~Rich settings and real characters~Story^Family secrets~Slowly revealed~Story^A hopeful ending~Satisfying and honest~Story|About the author|Lina Hart~Writer and teacher, lives by the sea.^Events~Readings and signing dates.^Press~Reviews and interviews.|Could not put it down.~Reader^A beautiful book.~Reviewer
+f7|game|Mobile game|Pixel Quest|#22c55e|dark|bold|A tiny adventure in your pocket|Explore, collect and conquer on the go|Pixel Quest is a free arcade adventure with 100 levels and a new boss every week.|Play free||Features|100 levels~Easy to learn, hard to master~Play^Weekly boss~New challenge every week~Play^Play offline~No internet needed~Play|Good to know|Free to play~No ads for the first week.^Small download~Under 100 MB.^All ages~Safe for kids.|Addictive and fun.~Player^My favourite game.~Player
+f7|shoes|Fashion brand|Drift Sneakers|#ef4444|light|bold|Walk your own way|Sneakers made for your everyday|Comfortable, durable and made with recycled materials. Free returns for 30 days.|Shop the drop||Why Drift|Light and cushioned~Comfortable from the first step~Comfort^Recycled materials~Better for the planet~Planet^Made to last~Strong stitching and soles~Quality|More|Sizing guide~Find your perfect fit.^Free returns~Within thirty days.^Care tips~Keep them fresh for longer.|Most comfortable shoes I own.~Customer^Great design.~Customer
+f8|wedding-invite|Wedding invitation|Nour and Adam|#c08497|light|elegant|We are getting married|Nour and Adam|Join us for a day of love, family and good food. We cannot wait to celebrate with you.|RSVP now|Saturday 12 June 2027|Programme|Ceremony~In the garden~4:00 pm^Reception~Dinner and music~6:00 pm^Dancing~Until late~9:00 pm|Our people|Best man~Karim~Groom side^Maid of honour~Layla~Bride side^Parents~Our families~Host|So happy for you both.~Friend^Cannot wait.~Family
+f8|conference|Conference|Build Summit 2027|#2563eb|light|tech|Two days of talks and workshops|Build Summit 2027|Meet builders, designers and founders. Learn, share and make new friends.|Get your ticket|14 to 15 March 2027|Schedule|Opening keynote~The future of building~9:30^Workshop day one~Hands-on sessions~11:00^Panel and networking~Meet the speakers~15:00|Speakers|Maya Chen~Product designer~Keynote^Ali Demir~Startup founder~Panel^Sara Lopez~Engineer~Workshop|Best event of the year.~Attendee^Great speakers.~Attendee
+f8|birthday|Birthday party|Lina turns 30|#ec4899|dark|bold|You are invited|Lina turns 30|Join us for food, music and cake. Dress code: your favourite colour.|Count me in|Friday 4 September|Plan|Welcome drinks~On the rooftop~7:00 pm^Dinner~Buffet and music~8:00 pm^Cake and dancing~Surprise included~10:00 pm|The crew|Host~Lina~Birthday star^DJ~Kora~Music^Photographer~Sam~Memories|Cannot wait!~Guest^Count me in.~Guest
+f8|festival|Music festival|Sunset Fest|#f97316|dark|bold|Three days of music by the sea|Sunset Fest|Live music, food and fireworks on the beach. Camping available.|Get tickets|3 to 5 August 2027|Lineup|Friday~Local bands and DJs~18:00^Saturday~Headliners and fireworks~16:00^Sunday~Acoustic sunset sessions~15:00|Headliners|Kora~DJ~Saturday^The Waves~Band~Friday^Nia~Singer~Sunday|Best summer ever.~Attendee^Amazing atmosphere.~Attendee
+f8|webinar|Webinar|Growth Workshop|#10b981|light|modern|Free online workshop|Grow your business in 60 minutes|A free live workshop with practical tips and a Q and A. Recording sent to everyone who registers.|Save my seat|Thursday 18 March, 7 pm|Agenda|Welcome~What we will cover~7:00 pm^Workshop~Step by step~7:10 pm^Q and A~Ask us anything~7:50 pm|Hosts|Mina~Marketing coach~Host^Yusuf~Founder~Guest^Sara~Designer~Guest|Very practical.~Attendee^Learned loads.~Attendee
+f9|realestate|Real estate|Harbor Homes|#0f766e|light|modern|Find a place to call home|Find your next home with people you can trust|Apartments and houses for sale and rent. Local agents who answer the phone.|Talk to an agent||Featured homes|2 bed apartment~Sea view, Kadikoy~$180k^Family house~Garden and garage, Bursa~$250k^Studio to rent~Near metro, Besiktas~$450/mo|Why us|Local experts~We know every street.^No hidden fees~Clear terms before you sign.^Fast replies~We answer within the hour.|Found our home in two weeks.~Buyer^Honest and helpful.~Tenant
+f9|cars|Car dealership|Prime Motors|#2563eb|light|bold|Quality used cars you can trust|Good cars, fair prices|Inspected used cars with warranty and easy financing options. Test drive today.|Book a test drive||Cars in stock|Compact hatchback~2020, 45k km~$9,500^Family SUV~2019, 60k km~$18,900^Electric sedan~2022, 20k km~$24,500|Why Prime|Inspected~Every car checked.^Warranty~12 months included.^Easy trade-in~Fair price for your old car.|Smooth and honest deal.~Buyer^Great service.~Buyer
+f9|rental|Vacation rental|Seaside Stays|#0891b2|light|friendly|Stay by the sea|Your holiday home by the sea|Handpicked flats and villas, a short walk from the beach. Free cancellation on most stays.|Check availability||Stays|Cosy flat~2 guests, balcony~$60/night^Family villa~6 guests, pool~$160/night^Beach studio~2 guests, steps to sand~$75/night|Why book with us|Local hosts~Here when you need us.^Clean and ready~Fresh linen every stay.^Flexible~Free cancellation on most stays.|Perfect location and so clean.~Guest^We will be back.~Guest
+f9|travel|Travel agency|Wander Trips|#f97316|light|friendly|Trips planned for you|See the world with less stress|Tailor-made holidays, city breaks and group tours with 24 hour support.|Plan my trip||Popular trips|Cappadocia weekend~3 days, balloon ride~$320^Greek islands~7 days, hotels included~$780^Rome city break~4 days, flights and hotel~$540|Why Wander|Personal planning~One person plans your trip.^Best prices~We compare for you.^24 hour support~We are here if plans change.|Everything was organised.~Traveller^Stress-free trip.~Traveller
+f9|hotel|Boutique hotel|Hotel Olive|#4d7c0f|light|classic|A calm stay in the old town|Rest, eat and explore from our doorstep|A small hotel with twelve rooms, a rooftop breakfast and friendly staff who know the area.|Book a room||Rooms|Classic room~Double bed, city view~$70/night^Deluxe room~King bed, balcony~$95/night^Family suite~Two rooms, sleeps four~$140/night|Good to know|Breakfast included~On the rooftop.^Central~Five minutes to the sights.^Free wifi~Fast and reliable.|Charming and comfortable.~Guest^Lovely breakfast.~Guest
+f10|charity|Charity|Open Hands|#e11d48|light|elegant|Together we can help|Small acts. Big change.|We support families in need with food, school supplies and warm clothes. Every hand counts.|Get involved||What we do|Food parcels~Weekly boxes for 200 families.^School supplies~Backpacks and books each September.^Winter clothes~Warm coats for children.|Our impact|2,400~Meals shared^310~Children helped^85~Volunteers|They gave us hope when we needed it.~Family^A wonderful team.~Volunteer
+f10|community|Community centre|Al Noor Community Centre|#0f766e|light|classic|A welcoming place for everyone|A place to gather, learn and grow|Prayer times, classes, youth events and community meals. All are welcome.|Visit us||Programmes|Weekly gatherings~Friday and Sunday.^Youth club~Sports and homework help.^Community meals~Open to all each month.|At a glance|5~Weekly classes^120~Families^30~Volunteers|Feels like family.~Member^Very welcoming.~Visitor
+f10|school|School|Maple Primary School|#2563eb|light|friendly|Where every child shines|A happy start to a lifelong love of learning|A small, caring primary school with great teachers, outdoor learning and strong family links.|Book a school tour||Our approach|Small classes~Maximum 18 children.^Learning outdoors~A garden classroom for science.^Strong values~Kindness, curiosity and respect.|Key facts|18~Children per class^12~Teachers^1998~Founded|My son loves school.~Parent^A caring community.~Parent
+f10|sportsclub|Sports club|Riverside FC|#16a34a|dark|bold|Play. Train. Belong.|Football for every age and level|From under 8s to adult teams, we train twice a week and play every weekend.|Join a team||Teams|Juniors~Ages 6 to 12, fun and skills.^Youth~Ages 13 to 17, league matches.^Adults~Mixed levels, social football.|Club in numbers|6~Teams^140~Players^22~Years|The best club we have played for.~Player^Great coaches.~Parent
+f10|shelter|Animal shelter|Happy Paws|#f97316|light|friendly|Every pet deserves a home|Find your new best friend|We rescue, care for and rehome dogs and cats. Visit us, volunteer or foster.|Meet our pets||How we help|Adoption~Meet pets waiting for a home.^Fostering~Give a pet a temporary home.^Volunteering~Walk, play and help out.|This year|312~Pets rehomed^45~Foster homes^60~Volunteers|We adopted our best friend here.~Adopter^Caring and kind.~Volunteer`;
+
+(function(){
+ var GR={f1:'Business & services',f2:'Apps & startups',f3:'Creative & portfolio',f4:'Food & beauty',f5:'Personal profile',f6:'Fitness & learning',f7:'Products & media',f8:'Events',f9:'Real estate & travel',f10:'Community & nonprofit'};
+ var OLD={business:'Business & services',agency:'Business & services',portfolio:'Creative & portfolio',photo:'Creative & portfolio',restaurant:'Food & beauty',shop:'Products & media',blog:'Products & media',landing:'Apps & startups',personal:'Personal profile',links:'Personal profile',event:'Events',fitness:'Fitness & learning'};
+ T.forEach(function(t){t.grp=OLD[t.id]||t.cat});
+ var seen={};
+ function list(s,n){return s.split('^').map(function(r){var p=r.split('~');var o={title:p[0]||'',text:p[1]||'',meta:p[2]||''};return o}).filter(function(o){return o.title})}
+ NICHES.split('\n').forEach(function(line){
+  var p=line.split('|');if(p.length<16)return;
+  var fam=p[0],id=p[1],F=FAM[fam];if(!F||seen[id])return;seen[id]=1;
+  var qs=(p[16]||'').split('^').map(function(r){var a=r.split('~');return {quote:a[0],who:a[1]||''}}).filter(function(q){return q.quote});
+  var d={name:p[3],tagline:p[7],accent:p[4],mode:p[5],font:p[6],heroTitle:p[8],heroText:p[9],cta:p[10],about:fam==='f5'?p[11]:p[9],eventDate:fam==='f8'?p[11]:'',
+   itemsLabel:p[12],items:list(p[13]),items2Label:p[14],items2:list(p[15]),quotes:qs,heroImg:'',aboutImg:'',bandTitle:'Ready when you are',bandText:'Send us a message and we will get back to you today.',quotesLabel:'What people say'};
+  var ilist=[{k:'title',l:'Title',t:'text'},{k:'text',l:'Description',t:'area'},{k:'meta',l:F.meta,t:'text'}];
+  if(F.img)ilist.push({k:'img',l:'Photo',t:'img'});
+  var hero=[{k:'heroTitle',l:'Headline',t:'text'},{k:'heroText',l:'Intro text',t:'area'},{k:'cta',l:'Button text',t:'text'},{k:'heroImg',l:'Main image',t:'img'}];
+  if(fam==='f8')hero.splice(2,0,{k:'eventDate',l:'Date and time',t:'text'});
+  var t=mk({id:id,name:p[3],cat:p[2],desc:'Layout: '+({f1:'split hero, service cards, steps',f2:'centered hero, features, FAQ',f3:'photo hero, masonry gallery, packages',f4:'photo side panel with a price list',f5:'profile sidebar with timeline',f6:'pricing cards with benefits',f7:'big product image, feature rows',f8:'date hero, schedule, people',f9:'listing cards with prices',f10:'story, impact numbers'}[fam]),
+   def:d,groups:[{g:'Hero',open:true,f:hero},{g:'About & footer banner',f:[{k:'about',l:'About text',t:'area'},{k:'aboutImg',l:'About image',t:'img'},{k:'bandTitle',l:'Bottom banner title',t:'text'},{k:'bandText',l:'Bottom banner text',t:'text'}]}],
+   lists:[{k:'items',l:p[12]||'Items',n:'Item',f:ilist},{k:'items2',l:p[14]||'More',n:'Item',f:[{k:'title',l:'Title',t:'text'},{k:'text',l:'Description',t:'area'},{k:'meta',l:F.meta2,t:'text'}]},{k:'quotes',l:'Reviews',n:'Review',f:[{k:'quote',l:'Quote',t:'area'},{k:'who',l:'Name',t:'text'}]}],
+   css:F.css+SH,html:F.html});
+  t.grp=GR[fam];t.fam=fam;T.push(t);
+ });
+})();
+
+/* ============ render a full standalone page ============ */
+function render(t,d,preview){
+  var f=FONTS[d.font]||FONTS.modern,dark=d.mode==='dark',a=/^#[0-9a-f]{6}$/i.test(d.accent)?d.accent:'#1f6feb';
+  var vars='--a:'+a+';--on:'+(lum(a)>.6?'#111':'#fff')+';--fh:"'+f.h+'";--fb:"'+f.b+'";'+(dark?'--bg:#0d1017;--fg:#f1f3f8;--mut:#9aa3b2;--card:#171b25;--line:#272d3a;':'--bg:#ffffff;--fg:#151821;--mut:#5b6270;--card:#f4f5f8;--line:#e4e6ec;');
+  var body=t.html(d);
+  var prevJs=preview?'<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(a){var h=a.getAttribute("href")||"";if(h.charAt(0)!=="#")e.preventDefault()}})<\/script>':'';
+  return '<!doctype html><html lang="en" dir="'+(d.dir==='rtl'?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(d.name)+'</title><meta name="description" content="'+esc(d.tagline)+'">'+
+  '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family='+f.w+'&display=swap" rel="stylesheet">'+
+  '<style>:root{'+vars+'}'+BASE+t.css+'</style></head><body>'+body+prevJs+'</body></html>';
+}
+
+/* ============ state ============ */
+var KEY='overbuild:v1',state=null; /* {tpl, data:{tplId:data}} */
+function load(){try{state=JSON.parse(localStorage.getItem(KEY))||null}catch(e){state=null}if(!state||!state.data)state={tpl:null,data:{}}}
+var saveTimer;
+function save(){clearTimeout(saveTimer);saveTimer=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('Could not save: browser storage is full. Use smaller photos or download your site.')}},300)}
+function tpl(id){return T.filter(function(t){return t.id===id})[0]}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function toast(m){var e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('show')},2600)}
+
+/* ============ gallery ============ */
+var cat='All';
+function drawGallery(){var tc=$('#tcount');if(tc)tc.textContent=T.length;
+  var cats=['All'].concat(T.map(function(t){return t.grp||t.cat}).filter(function(v,i,a){return a.indexOf(v)===i}));
+  $('#cats').innerHTML=cats.map(function(c){return '<button class="chip'+(c===cat?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</button>'}).join('');
+  $('#grid').innerHTML=T.filter(function(t){return cat==='All'||(t.grp||t.cat)===cat}).map(function(t){
+    return '<div class="tc" data-id="'+t.id+'"><div class="pv"><iframe tabindex="-1" loading="lazy" sandbox="allow-same-origin" title="'+esc(t.name)+' preview" srcdoc="'+esc(render(t,t.def,false).replace(/<script[\s\S]*?<\/script>/g,''))+'"></iframe></div><div class="in"><h3>'+esc(t.name)+'</h3><small>'+esc(t.desc)+'</small><span class="tag">'+esc(t.cat)+'</span></div></div>'}).join('');
+  fitThumbs();
+  var r=$('#resume');
+  if(state.tpl&&state.data[state.tpl]){var t=tpl(state.tpl);r.innerHTML='<div class="box"><span>Continue editing <b>'+esc(state.data[state.tpl].name||t.name)+'</b> ('+esc(t.name)+')</span><button class="btn sm" id="goOn">Continue</button></div>'}else r.innerHTML='';
+}
+function fitThumbs(){document.querySelectorAll('.tc .pv').forEach(function(p){p.style.setProperty('--sc',(p.clientWidth/1100).toFixed(4))})}
+window.addEventListener('resize',fitThumbs);
+$('#cats').addEventListener('click',function(e){var c=e.target.closest('.chip');if(c){cat=c.dataset.c;drawGallery()}});
+$('#grid').addEventListener('click',function(e){var c=e.target.closest('.tc');if(c)openEditor(c.dataset.id)});
+$('#resume').addEventListener('click',function(e){if(e.target.id==='goOn')openEditor(state.tpl)});
+
+/* ============ editor ============ */
+var cur=null,curData=null,openGroups={},openItems={};
+function openEditor(id){
+  var t=tpl(id),prevId=state.tpl,prev=prevId&&state.data[prevId];
+  if(!state.data[id]){
+    var d=clone(t.def);
+    /* carry shared details over when switching templates */
+    if(prev){['name','tagline','accent','mode','font','dir','phone','email','address','hours','instagram','credit'].forEach(function(k){if(prev[k]!==undefined)d[k]=prev[k]})}
+    state.data[id]=d;
+  }
+  state.tpl=id;cur=t;curData=state.data[id];save();
+  $('#gallery').style.display='none';$('#editor').style.display='flex';
+  $('#etitle').textContent=t.name+' · '+t.cat;
+  openGroups={};t.groups.forEach(function(g,i){if(g.open)openGroups[i]=true});
+  drawSide();refreshPreview(true);window.scrollTo(0,0);
+}
+$('#back').onclick=function(){$('#editor').style.display='none';$('#gallery').style.display='block';drawGallery();window.scrollTo(0,0)};
+
+function fieldHtml(f,val,path){
+  var id='f_'+path,h='<div class="f" data-path="'+path+'"><label>'+esc(f.l)+'</label>';
+  if(f.t==='text'||f.t==='url'||f.t==='date')h+='<input type="'+(f.t==='date'?'date':f.t==='url'?'url':'text')+'" value="'+esc(val)+'" data-k="'+path+'">';
+  else if(f.t==='area')h+='<textarea data-k="'+path+'">'+esc(val)+'</textarea>';
+  else if(f.t==='color')h+='<input type="color" value="'+esc(val)+'" data-k="'+path+'">';
+  else if(f.t==='select')h+='<select data-k="'+path+'">'+f.o.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===val?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select>';
+  else if(f.t==='check')h='<div class="f"><label class="chk"><input type="checkbox" data-k="'+path+'"'+(val?' checked':'')+'> '+esc(f.l)+'</label>';
+  else if(f.t==='img'){var u=safeImg(val);h+='<div class="row"><img class="thumb" src="'+(u||ph(path))+'" alt=""><button class="mini" data-up="'+path+'">Upload</button>'+(val?'<button class="mini" data-clr="'+path+'">Remove</button>':'')+'</div><input type="url" style="margin-top:6px" placeholder="or paste an image link" value="'+(/^data:/.test(val||'')?'':esc(val))+'" data-k="'+path+'">'}
+  return h+'</div>';
+}
+function getPath(p){var parts=p.split('.'),o=curData;for(var i=0;i<parts.length;i++){if(o==null)return'';o=o[parts[i]]}return o==null?'':o}
+function setPath(p,v){var parts=p.split('.'),o=curData;for(var i=0;i<parts.length-1;i++)o=o[parts[i]];o[parts[parts.length-1]]=v}
+
+function drawSide(){
+  var y=$('#side').scrollTop,h='';
+  cur.groups.forEach(function(g,gi){
+    h+='<div class="grp'+(openGroups[gi]?' open':'')+'"><h4 data-g="'+gi+'">'+esc(g.g)+'</h4><div class="body">'+g.f.map(function(f){return fieldHtml(f,getPath(f.k),f.k)}).join('')+'</div></div>';
+  });
+  (cur.lists||[]).forEach(function(L,li){
+    var gk='L'+li,arr=curData[L.k]||[];
+    h+='<div class="grp'+(openGroups[gk]?' open':'')+'"><h4 data-g="'+gk+'">'+esc(L.l)+' ('+arr.length+')</h4><div class="body">'+
+    arr.map(function(it,i){
+      var ik=L.k+i,title=it[L.f[0].k]||L.n+' '+(i+1);
+      return '<div class="item'+(openItems[ik]?' open':'')+'"><div class="ih" data-i="'+ik+'"><b>'+esc(String(title).slice(0,40))+'</b><button class="mini" data-mv="'+L.k+':'+i+':-1">&uarr;</button><button class="mini" data-mv="'+L.k+':'+i+':1">&darr;</button><button class="mini" data-del="'+L.k+':'+i+'">&times;</button></div><div class="ib">'+L.f.map(function(f){return fieldHtml(f,it[f.k],L.k+'.'+i+'.'+f.k)}).join('')+'</div></div>';
+    }).join('')+'<button class="btn sm" style="margin-top:12px" data-add="'+li+'">+ Add '+esc(L.n.toLowerCase())+'</button></div></div>';
+  });
+  $('#side').innerHTML=h;$('#side').scrollTop=y;
+}
+var side=$('#side');
+side.addEventListener('click',function(e){
+  var t=e.target;
+  var g=t.closest('[data-g]');if(g&&t.tagName==='H4'){var k=g.dataset.g;openGroups[k]=!openGroups[k];g.parentNode.classList.toggle('open');return}
+  var ih=t.closest('[data-i]');if(ih&&t.tagName!=='BUTTON'){var ik=ih.dataset.i;openItems[ik]=!openItems[ik];ih.parentNode.classList.toggle('open');return}
+  if(t.dataset.up){pendingImg=t.dataset.up;$('#imgFile').click();return}
+  if(t.dataset.clr){setPath(t.dataset.clr,'');drawSide();refreshPreview();save();return}
+  if(t.dataset.add!==undefined){var L=cur.lists[+t.dataset.add],o={};L.f.forEach(function(f){o[f.k]=''});var arr=curData[L.k];if(arr.length)Object.keys(arr[arr.length-1]).forEach(function(k){if(L.f[0].k!==k&&!/img/.test(k))o[k]=arr[arr.length-1][k]});o[L.f[0].k]=L.n+' '+(arr.length+1);arr.push(o);openItems[L.k+(arr.length-1)]=true;openGroups['L'+t.dataset.add]=true;drawSide();refreshPreview();save();return}
+  if(t.dataset.del){var p=t.dataset.del.split(':');if(confirm('Remove this item?')){curData[p[0]].splice(+p[1],1);openItems={};drawSide();refreshPreview();save()}return}
+  if(t.dataset.mv){var q=t.dataset.mv.split(':'),a=curData[q[0]],i=+q[1],j=i+ +q[2];if(j>=0&&j<a.length){var x=a[i];a[i]=a[j];a[j]=x;openItems={};drawSide();refreshPreview();save()}return}
+});
+side.addEventListener('input',function(e){
+  var t=e.target,k=t.dataset.k;if(!k)return;
+  var v=t.type==='checkbox'?t.checked:t.value;
+  setPath(k,v);
+  if(t.type==='url'&&/(\.|^)img|photo|Img|shots|projects|products|work|speakers|posts/.test(k)&&t.closest('.f').querySelector('.thumb')){var th=t.closest('.f').querySelector('.thumb');th.src=safeImg(v)||ph(k)}
+  if(/\.0\.|\.\d+\./.test(k)){/* update list item title live */var ih=t.closest('.item');if(ih&&t.closest('.f')===ih.querySelector('.f')){ih.querySelector('b').textContent=String(v).slice(0,40)}}
+  refreshPreview();save();
+});
+side.addEventListener('change',function(e){if(e.target.tagName==='SELECT'||e.target.type==='checkbox'){/* already handled by input */}});
+
+/* image upload: resize to keep the saved size small */
+var pendingImg=null;
+$('#imgFile').addEventListener('change',function(){
+  var f=this.files[0];this.value='';if(!f||!pendingImg)return;
+  var path=pendingImg;
+  var r=new FileReader();r.onload=function(){
+    var i=new Image();i.onload=function(){
+      var M=1200,s=Math.min(1,M/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);
+      c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+      setPath(path,c.toDataURL('image/jpeg',.8));drawSide();refreshPreview();save();toast('Photo added');
+    };i.onerror=function(){toast('That file is not a usable image')};i.src=r.result};
+  r.readAsDataURL(f);
+});
+
+/* preview */
+var pv=$('#pv'),pvT,scrollY=0;
+function refreshPreview(now){
+  clearTimeout(pvT);
+  pvT=setTimeout(function(){
+    try{scrollY=pv.contentWindow.scrollY||0}catch(e){}
+    pv.onload=function(){try{pv.contentWindow.scrollTo(0,scrollY)}catch(e){}};
+    pv.srcdoc=render(cur,curData,true);
+  },now?0:220);
+}
+$('#bDesk').onclick=function(){$('#stage').classList.remove('mob')};
+$('#bMob').onclick=function(){$('#stage').classList.add('mob');$('#editor').classList.add('view-prev');setTab()};
+function setTab(){var p=$('#editor').classList.contains('view-prev');$('#tEdit').classList.toggle('on',!p);$('#tView').classList.toggle('on',p)}
+$('#tEdit').onclick=function(){$('#editor').classList.remove('view-prev');setTab()};
+$('#tView').onclick=function(){$('#editor').classList.add('view-prev');setTab();refreshPreview(true)};
+
+/* export */
+function siteHtml(){return render(cur,curData,false)}
+function dl(name,text,type){var b=new Blob([text],{type:type||'text/html'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function modal(id,on){$(id).classList.toggle('show',on)}
+document.addEventListener('click',function(e){if(e.target.hasAttribute&&e.target.hasAttribute('data-close'))e.target.closest('.modal').classList.remove('show');if(e.target.classList.contains('modal'))e.target.classList.remove('show')});
+$('#bExport').onclick=function(){modal('#mExport',true)};
+$('#bMore').onclick=function(){modal('#mMore',true)};
+$('#xDl').onclick=function(){dl('index.html',siteHtml());toast('Downloaded index.html')};
+$('#xOpen').onclick=function(){var u=URL.createObjectURL(new Blob([siteHtml()],{type:'text/html'}));window.open(u,'_blank')};
+$('#xCopy').onclick=function(){var h=siteHtml();(navigator.clipboard?navigator.clipboard.writeText(h):Promise.reject()).then(function(){toast('HTML copied')},function(){toast('Copy is blocked here. Use Download instead.')})};
+$('#pSave').onclick=function(){dl('overbuild-project-'+cur.id+'.json',JSON.stringify({overbuild:1,tpl:cur.id,data:curData}),'application/json')};
+$('#pLoad').onclick=function(){$('#pFile').click()};
+$('#pFile').addEventListener('change',function(){
+  var f=this.files[0];this.value='';if(!f)return;
+  var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o.overbuild||!tpl(o.tpl))throw 0;state.data[o.tpl]=Object.assign(clone(tpl(o.tpl).def),o.data);state.tpl=o.tpl;save();modal('#mMore',false);openEditor(o.tpl);toast('Project loaded')}catch(e){toast('That is not an Overbuild project file')}};r.readAsText(f);
+});
+$('#pReset').onclick=function(){if(confirm('Reset this template to its example content? Your changes will be lost.')){state.data[cur.id]=clone(cur.def);curData=state.data[cur.id];save();modal('#mMore',false);drawSide();refreshPreview(true)}};
+
+load();
+drawGallery();
+if(location.hash==='#continue'&&state.tpl)openEditor(state.tpl);
+</script>
+</body>
+</html>
